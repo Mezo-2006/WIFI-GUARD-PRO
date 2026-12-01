@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint-and-test:
+    name: ShellCheck + unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck dialog iproute2 iputils-ping
+
+      - name: Bash syntax check
+        run: find . -name '*.sh' -print0 | xargs -0 -n1 bash -n
+
+      - name: ShellCheck
+        run: find . -name '*.sh' -print0 | xargs -0 shellcheck -x -S warning
+
+      - name: Unit tests
+        run: bash tests/run_tests.sh
+
+      - name: Smoke test (CLI)
+        run: |
+          bash wifiguard.sh --version
+          bash wifiguard.sh --help
+          bash modules/02-netinfo/netinfo.sh
+          bash modules/03-usage/usage.sh
+          bash modules/05-reporting/report.sh netinfo usage
+          ls -l reports/
