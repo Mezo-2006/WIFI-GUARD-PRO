@@ -1,0 +1,3 @@
+# Shared config/lib variables are used by other files (sourced)
+disable=SC2034,SC1091
+external-sources=true

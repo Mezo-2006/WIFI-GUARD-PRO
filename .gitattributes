@@ -1,0 +1,7 @@
+# Bash scripts MUST use LF line endings or they break on Linux
+* text=auto eol=lf
+*.sh text eol=lf
+*.dialogrc text eol=lf
+*.conf text eol=lf
+*.png binary
+*.gif binary

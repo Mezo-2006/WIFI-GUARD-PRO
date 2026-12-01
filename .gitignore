@@ -1,0 +1,9 @@
+# Runtime output (generated on each machine)
+reports/*
+!reports/.gitkeep
+logs/*
+!logs/.gitkeep
+*.tmp
+*.swp
+.vscode/
+.idea/
