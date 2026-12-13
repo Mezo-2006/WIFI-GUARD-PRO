@@ -3,6 +3,12 @@
 AASTMT Operating Systems project (Idea 1). Five members, one task each, one branch each.
 Pure Bash on Ubuntu. No Python, Docker, database or web dashboard.
 
+## The assignment
+The course spec is imported here. We are doing **Idea 1 only** (ignore Idea 2). Check every change against it,
+and keep the required features working when adding advanced ones.
+
+@OS-Project.md
+
 ## Do this first, every session, before any other work
 1. Run `git branch --show-current`.
 2. Find your row below and **read that folder's `TASK.md` and `README.md` completely**. Read them again
