@@ -12,3 +12,4 @@ assert_eq "no data, no spike" ""          "$(find_spikes </dev/null)"
 assert_eq "forecast"          "300"       "$(forecast_bytes 100 10 30)"
 assert_eq "forecast day zero" "3000"      "$(forecast_bytes 100 0 30)"
 rm -f "$csv"; unset csv
+assert_true "cycle days are sane" 'read -r e t <<<"$(cycle_days)"; (( e >= 1 && e <= t && t >= 28 && t <= 31 ))'

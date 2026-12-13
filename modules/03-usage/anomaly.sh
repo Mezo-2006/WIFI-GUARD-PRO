@@ -38,11 +38,11 @@ forecast_bytes() {
 
 # cycle_days → "elapsed total" for the current billing cycle
 cycle_days() {
-    local day="$DATA_CAP_RESET_DAY" start end today
+    local day="$DATA_CAP_RESET_DAY" first start end today
     ((day > 28)) && day=28
-    start="$(cycle_key)-$(printf '%02d' "$day")"
-    start=$(date -u -d "$start" +%s)
-    end=$(date -u -d "@$start +1 month" +%s)
+    first="$(cycle_key)-$(printf '%02d' "$day")"
+    start=$(date -u -d "$first" +%s)
+    end=$(date -u -d "$first +1 month" +%s)
     today=$(date -u -d "$(date +%F)" +%s)
     echo "$(( (today - start) / 86400 + 1 )) $(( (end - start) / 86400 ))"
 }
