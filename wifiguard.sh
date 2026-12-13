@@ -33,7 +33,7 @@ run() { bash "$M/$1" "${@:2}"; }
 
 usage() {
     wgp_banner
-    sed -n '5,17p' "$WGP_ROOT/wifiguard.sh" | sed 's/^#  /  /'
+    sed -n '5,16p' "$WGP_ROOT/wifiguard.sh" | sed 's/^#  /  /'
     local flag title _
     while IFS='|' read -r flag title _; do
         printf '  wifiguard %-15s %s\n' "$flag" "$title"
