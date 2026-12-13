@@ -67,6 +67,6 @@ if wgp_is_main; then
         list)   cron_list ;;
         add)    cron_add "${2:-}" "${3:-}" ;;
         remove) cron_remove "${2:-all}" ;;
-        *)      sed -n '2,16p' "$0"; exit 1 ;;
+        *)      echo "Usage: wifiguard --schedule list | add sample 5|15|30 | add report hourly|daily | add watcher | remove [kind|all]"; exit 1 ;;
     esac
 fi

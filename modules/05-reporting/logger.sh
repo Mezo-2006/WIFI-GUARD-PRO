@@ -52,7 +52,11 @@ history_column() {
         "$WGP_HISTORY_CSV" | tail -n "${2:-40}"
 }
 
-log_tail() { tail -n "${1:-30}" "$WGP_LOG_FILE" 2>/dev/null || echo "(log is empty)"; }
+log_tail() {
+    local n="${1:-30}"
+    [[ "$n" =~ ^[0-9]+$ ]] && ((n > 0)) || { msg_err "Number of lines must be a positive number, e.g. wifiguard --log 50"; return 1; }
+    if [[ -s "$WGP_LOG_FILE" ]]; then tail -n "$n" "$WGP_LOG_FILE"; else echo "(log is empty)"; fi
+}
 
 if wgp_is_main; then
     case "${1:-}" in

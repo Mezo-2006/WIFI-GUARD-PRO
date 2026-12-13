@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install tools
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck dialog iproute2 iputils-ping
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck dialog iproute2 iputils-ping jq
 
       - name: Bash syntax check
         run: find . -name '*.sh' -print0 | xargs -0 -n1 bash -n

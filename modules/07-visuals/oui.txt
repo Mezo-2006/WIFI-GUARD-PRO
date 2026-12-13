@@ -1,0 +1,79 @@
+# WiFi Guard Pro - small bundled OUI table (subset, not authoritative)
+# Format: AABBCC Vendor   (first 3 bytes of the MAC, upper-case hex, no separators)
+3C22FB Apple
+F01898 Apple
+A483E7 Apple
+8C8590 Apple
+000393 Apple
+001247 Samsung
+001632 Samsung
+8C7712 Samsung
+F47B5E Samsung
+5C0A5B Samsung
+00E0FC Huawei
+001E10 Huawei
+48AD08 Huawei
+70723C Huawei
+640980 Xiaomi
+286C07 Xiaomi
+F8A45F Xiaomi
+34CE00 Xiaomi
+50C7BF TP-Link
+F4F26D TP-Link
+98DAC4 TP-Link
+14CC20 TP-Link
+A0F3C1 TP-Link
+001B21 Intel
+3CA9F4 Intel
+A44E31 Intel
+7C7A91 Intel
+240AC4 Espressif
+30AEA4 Espressif
+84CCA8 Espressif
+A4CF12 Espressif
+5CCF7F Espressif
+B827EB Raspberry Pi
+DCA632 Raspberry Pi
+E45F01 Raspberry Pi
+D83ADD Raspberry Pi
+3C5AB4 Google
+F4F5D8 Google
+546009 Google
+44650D Amazon
+F0D2F1 Amazon
+74C246 Amazon
+00014A Sony
+FC0FE6 Sony
+001C62 LG Electronics
+10F96F LG Electronics
+001422 Dell
+F8BC12 Dell
+001B78 Hewlett-Packard
+3CD92B Hewlett-Packard
+00000C Cisco
+001B54 Cisco
+00095B Netgear
+A040A0 Netgear
+00055D D-Link
+1C7EE5 D-Link
+001A92 ASUS
+04D4C4 ASUS
+000625 Linksys
+245A4C Ubiquiti
+802AA8 Ubiquiti
+4C5E0C MikroTik
+0050F2 Microsoft
+281878 Microsoft
+0009BF Nintendo
+98B6E9 Nintendo
+B0A737 Roku
+000E58 Sonos
+001788 Philips Hue
+94652D OnePlus
+000C29 VMware
+005056 VMware
+080027 VirtualBox
+001349 Zyxel
+0015EB ZTE
+C83A35 Tenda
+00E04C Realtek

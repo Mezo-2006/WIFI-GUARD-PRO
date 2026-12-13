@@ -1,0 +1,8 @@
+HomeNet:6:80:2437 MHz
+Cafe\:Free:1:60:2412 MHz
+Neighbor:6:50:2437 MHz
+Other:11:30:2462 MHz
+:11:20:2462 MHz
+Five:36:70:5180 MHz
+Five2:36:40:5180 MHz
+Five3:149:20:5745 MHz

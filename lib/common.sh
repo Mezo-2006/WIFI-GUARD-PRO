@@ -14,7 +14,7 @@ WGP_COMMON_LOADED=1
 # Paths
 # ---------------------------------------------------------------------------
 WGP_ROOT="${WGP_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
-WGP_VERSION="1.0.0"
+WGP_VERSION="1.1.0"
 WGP_NAME="WiFi Guard Pro"
 WGP_MODULES="$WGP_ROOT/modules"
 WGP_CONFIG_DEFAULT="$WGP_ROOT/config/wifiguard.conf"
@@ -64,6 +64,12 @@ SPEEDTEST_URL="https://speed.cloudflare.com/__down?bytes=10000000"
 SPEEDTEST_UP_URL="https://speed.cloudflare.com/__up"
 PUBLIC_IP_URL="https://ipinfo.io/json"
 LOG_MAX_KB=512
+AGENT_PROVIDER="gemini"               # gemini | huggingface | groq | openrouter | ollama | anthropic
+AGENT_MODEL=""                        # empty = provider default (gemini-flash-latest)
+AGENT_DEEP_MODEL=""                   # empty = provider default (gemini-pro-latest), used by /deep
+AGENT_EFFORT="low"                    # low = fastest; medium/high = more thorough
+AGENT_MAX_TOKENS=1024
+AGENT_SHARE_IDENTIFIERS=0             # 1 = send public IP / SSID / full MACs to the API
 
 wgp_load_config() {
     # shellcheck source=/dev/null

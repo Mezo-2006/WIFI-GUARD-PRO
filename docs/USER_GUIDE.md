@@ -72,3 +72,28 @@ Theme (cyber, ocean, matrix, sunset), data cap, ping targets, dashboard refresh 
 | `logs/wifiguard.log` | Timestamped activity log (rotated at 512 KB) |
 | `logs/history.csv` | One sample per report or scheduled run |
 | `logs/outages.csv` | Every outage: start, end, duration |
+
+## ★ AI assistant (Guard)
+
+1. Get a free Gemini key at https://aistudio.google.com/apikey and save it once with `wifiguard --agent-key` (or `export GEMINI_API_KEY=…`). Other providers: set `AGENT_PROVIDER` in the config or use the menu. Needs `jq` (`sudo apt install jq`).
+2. `wifiguard --ai-diagnose` — finds the root cause and offers fixes. `wifiguard --ask "why is my internet slow?"` — chat.
+3. Guard never changes anything without showing the command and waiting for `y`. In chat: `/deep` (stronger model for one answer), `/fix`, `/clear`, `/quit`.
+4. Menu: **✦ AI Assistant**. Speed vs depth and identifier sharing are in that menu; see `modules/06-agent/README.md`.
+
+## ★ Showcase & labs
+
+Menu: **✧ Showcase & Labs**, or from the command line:
+
+| Command | What it does |
+|---|---|
+| `wifiguard --radar` / `--radar --demo` | Animated radar of devices on your LAN (`q` quits). Demo mode needs no network. |
+| `wifiguard --trace [host]` | Hop-by-hop traceroute with latency bars and where the slowdown starts. Needs `traceroute`. |
+| `wifiguard --weather` | Connection quality as a weather icon plus a trend forecast (also shown in the dashboard header). |
+| `wifiguard --spectrum [--live]` | Channel congestion bars and the best channel to set on your router. |
+| `wifiguard --heatmap` | Walk around, name each spot, get a ranked signal map with dead zones. |
+| `wifiguard --qr` | QR code guests can scan to join your Wi-Fi. Needs `qrencode`. |
+| `wifiguard --bloat` | Latency under load (grade A+ to F) and which activities will work well. Downloads ~10 MB. |
+| `wifiguard --dns-race` | Races public DNS servers against yours; prints the command to switch (never changes it itself). Needs `dig`. |
+| `wifiguard --web start` | Live dashboard on your phone: scan the QR code; `--web stop` invalidates the link. |
+
+Install the optional tools with `sudo apt install traceroute qrencode dnsutils python3`.

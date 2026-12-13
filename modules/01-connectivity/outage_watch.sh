@@ -114,6 +114,6 @@ if wgp_is_main; then
         run)    watch_loop ;;
         stats)  outage_stats ;;
         status) section "Outage Watcher"; watch_status ;;
-        *)      echo "Usage: $0 start|stop|status|stats|run"; exit 1 ;;
+        *)      echo "Usage: wifiguard --watch start|stop|status"; exit 1 ;;
     esac
 fi

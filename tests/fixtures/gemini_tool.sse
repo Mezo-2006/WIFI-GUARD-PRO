@@ -1,0 +1,4 @@
+data: {"candidates":[{"content":{"parts":[{"text":"Checking the log."}],"role":"model"},"index":0}]}
+
+data: {"candidates":[{"content":{"parts":[{"functionCall":{"name":"recent_log","args":{"lines":5}},"thoughtSignature":"SIG123"}],"role":"model"},"finishReason":"STOP","index":0}],"usageMetadata":{"promptTokenCount":80}}
+

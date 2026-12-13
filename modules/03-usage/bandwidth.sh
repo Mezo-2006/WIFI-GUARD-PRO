@@ -28,6 +28,9 @@ bw_from_counters() {
 
 bandwidth_live() {
     local duration="${1:-30}" ifc; ifc=$(default_iface)
+    if ! [[ "$duration" =~ ^[0-9]+$ ]] || ((duration < 1)); then
+        msg_err "Duration must be a whole number of seconds (1 or more), e.g. wifiguard --bandwidth 30"; return 1
+    fi
     local -a RX=() TX=()
     local peak_rx=0 peak_tx=0 sum_rx=0 sum_tx=0 n=0 rx tx width=50
     trap 'cur_show; echo; return 0' INT

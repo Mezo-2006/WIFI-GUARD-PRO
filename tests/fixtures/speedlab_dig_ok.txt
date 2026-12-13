@@ -1,0 +1,21 @@
+
+; <<>> DiG 9.18.18-0ubuntu0.22.04.2-Ubuntu <<>> +tries=1 +time=2 +stats @1.1.1.1 google.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 41233
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;google.com.			IN	A
+
+;; ANSWER SECTION:
+google.com.		212	IN	A	142.250.74.142
+
+;; Query time: 12 msec
+;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)
+;; WHEN: Sat Dec 13 10:15:02 UTC 2026
+;; MSG SIZE  rcvd: 55
+
