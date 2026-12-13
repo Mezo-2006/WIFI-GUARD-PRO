@@ -232,3 +232,10 @@ assert_eq "pubip contract: dashboard reads ip from the cache" "203.0.113.7" "$(j
 assert_eq "pubip fetch: prints key=value from the JSON cache" \
     "public_ip=203.0.113.7|isp=Ex Tel  Co|city=Cairo|region=-|country=EG|timezone=-|source=ipwho.is" "$_pi_out"
 rm -f "$PUBIP_CACHE"; PUBIP_CACHE=$_pi_old; unset _pi_old _pi_out
+
+# missing curl: public_ip_show prints the install hint (not "offline") and returns 1
+_pi_out=$( has_cmd() { [[ "$1" != curl ]]; }; PUBIP_CACHE=$(mktemp -u); public_ip_show 2>&1 ); _pi_rc=$?
+assert_eq "pubip show: curl missing → rc 1" "1" "$_pi_rc"
+assert_eq "pubip show: curl missing → install hint" "yes" "$(grep -q 'sudo apt install curl' <<<"$_pi_out" && echo yes || echo no)"
+assert_eq "pubip show: curl missing → no 'offline' wording" "no" "$(grep -qi 'offline' <<<"$_pi_out" && echo yes || echo no)"
+unset _pi_out _pi_rc

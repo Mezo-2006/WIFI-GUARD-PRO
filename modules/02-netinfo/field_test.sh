@@ -572,9 +572,10 @@ ft_check_project() {
 
     ft_run "wifiguard.sh --info" -- bash wifiguard.sh --info
     if (( FT_RC == 0 )); then ft_result PASS "wifiguard --info" "rc 0"
-    elif grep -q 'Could not reach' <<<"$FT_OUT"; then
-        # public_ip.sh returns 1 when the lookup service cannot be reached
-        ft_result WARN "wifiguard --info" "rc $FT_RC only because the public IP lookup is offline"
+    elif grep -qE 'Could not reach|curl is not installed' <<<"$FT_OUT"; then
+        # public_ip.sh returns 1 when the lookup fails (offline or curl missing)
+        if has_cmd curl; then ft_result WARN "wifiguard --info" "rc $FT_RC only because the public IP lookup is offline"
+        else ft_result WARN "wifiguard --info" "rc $FT_RC only because the public IP lookup failed (curl missing)"; fi
     else ft_result FAIL "wifiguard --info" "rc $FT_RC"; fi
 }
 

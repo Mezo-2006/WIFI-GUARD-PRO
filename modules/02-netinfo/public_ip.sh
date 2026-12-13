@@ -156,7 +156,11 @@ public_ip_show() {
     local kv
     kv=$(public_ip_kv "$@")
     local ip; ip=$(awk -F= '$1=="public_ip"{print $2}' <<<"$kv")
-    if [[ -z "$ip" || "$ip" == "-" ]]; then msg_warn "Could not reach any public-IP service (offline?)"; return 1; fi
+    if [[ -z "$ip" || "$ip" == "-" ]]; then
+        if has_cmd curl; then msg_warn "Could not reach any public-IP service (offline?)"
+        else msg_warn "curl is not installed — run: sudo apt install curl"; fi
+        return 1
+    fi
     local place
     place=$(awk -F= '$2!="" && $2!="-" && ($1=="city"||$1=="region"||$1=="country"){a[$1]=$2}
         END{s=""; split("city region country",o," ")
