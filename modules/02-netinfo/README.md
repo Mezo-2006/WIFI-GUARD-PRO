@@ -10,6 +10,7 @@
 | `subnet.sh` | ★ Subnet calculator: netmask, network, broadcast, host range, binary view | `bash subnet.sh [CIDR]` · `--kv [CIDR]` · `wifiguard --subnet` |
 | `ip_conflict.sh` | ★ Duplicate IP check: active (`arping -D`, needs sudo) and passive (neighbour table) | `bash ip_conflict.sh` · `--kv` · `wifiguard --ipconflict` |
 | `netwatch.sh` | ★ Live network events: link up/down, IP gained/lost, default route changes | `bash netwatch.sh` · `--for N` · `wifiguard --netwatch` |
+| `field_test.sh` | Developer tool: runs every script above on a real machine, checks the results, writes a report in `reports/` (not a menu feature) | `bash modules/02-netinfo/field_test.sh` · `--auto` · `--lan` · `--no-redact` |
 
 `HOW-IT-WORKS.md` explains every script, the commands behind it and likely TA questions.
 

@@ -40,4 +40,5 @@ Fixture tests cover the parsers of these scripts (`tests/test_netinfo.sh` and th
 - [ ] Test `ip_conflict` with `sudo` and `iputils-arping` on a real Ubuntu machine
 - [ ] Run `netwatch` while unplugging the cable / turning Wi-Fi off
 - [ ] Scan only networks you own or have permission to test
+- [ ] Run `bash modules/02-netinfo/field_test.sh` on a real Ubuntu machine and send the report
 - [ ] Be ready to explain ARP, the neighbour table and `ss`
