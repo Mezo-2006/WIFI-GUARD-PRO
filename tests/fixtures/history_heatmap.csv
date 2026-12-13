@@ -1,0 +1,5 @@
+timestamp,epoch,status,latency_ms,jitter_ms,loss_pct,score,rx_bytes,tx_bytes
+a,86400,C,1,1,0,95,1000,0
+b,90000,C,1,1,0,95,1001000,200000
+c,93600,C,1,1,0,95,3001000,200000
+d,97200,C,1,1,0,95,50,10

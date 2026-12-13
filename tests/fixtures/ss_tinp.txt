@@ -1,0 +1,8 @@
+0      0      192.168.1.42:51234 142.250.74.14:443 users:(("firefox",pid=2345,fd=87))
+	 cubic wscale:7,7 rto:204 rtt:20.5/3 mss:1448 cwnd:10 bytes_sent:15000 bytes_acked:15001 bytes_received:5242880 segs_out:40 segs_in:3800 send 5.6Mbps
+0      0      192.168.1.42:51240 140.82.112.4:443 users:(("firefox",pid=2345,fd=91))
+	 cubic rto:220 rtt:30/4 bytes_acked:2000 bytes_received:1000 segs_out:5
+0      0      192.168.1.42:40022 35.186.224.25:443 users:(("spotify",pid=3001,fd=40),("spotify",pid=3002,fd=40))
+	 cubic bytes_sent:800 bytes_acked:801 bytes_received:2097152
+0      0      10.0.0.5:22 10.0.0.9:55000
+	 cubic bytes_sent:4096 bytes_acked:4097 bytes_received:1024
