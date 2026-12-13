@@ -178,3 +178,16 @@ default_gateway() {
 
 # Run a module file as standalone script? (true when executed, not sourced)
 wgp_is_main() { [[ "${BASH_SOURCE[1]}" == "${0}" ]]; }
+
+# ---------------------------------------------------------------------------
+# Optional features: any module script with a "# WGP-FEATURE: --flag | Title"
+# header is picked up by the CLI and the menu → "flag|title|path"
+# ---------------------------------------------------------------------------
+wgp_features() {
+    local f line
+    for f in "$WGP_MODULES"/*/*.sh; do
+        line=$(grep -m1 '^# WGP-FEATURE:' "$f") || continue
+        line=${line#*: }
+        printf '%s|%s|%s\n' "${line%% |*}" "${line#*| }" "$f"
+    done
+}
