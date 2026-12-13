@@ -33,7 +33,11 @@ run() { bash "$M/$1" "${@:2}"; }
 
 usage() {
     wgp_banner
-    sed -n '5,17p' "$WGP_ROOT/wifiguard.sh" | sed 's/^#  /  /'
+    sed -n '5,16p' "$WGP_ROOT/wifiguard.sh" | sed 's/^#  /  /'
+    local flag title _
+    while IFS='|' read -r flag title _; do
+        printf '  wifiguard %-15s %s\n' "$flag" "$title"
+    done < <(wgp_features)
     echo
 }
 
@@ -56,5 +60,9 @@ case "${1:---menu}" in
     --log)           run 05-reporting/logger.sh --tail "${2:-30}" ;;
     --version|-v)    echo "$WGP_NAME v$WGP_VERSION" ;;
     --help|-h)       usage ;;
-    *)               msg_err "Unknown option: $1"; usage; exit 1 ;;
+    *)
+        while IFS='|' read -r flag _ script; do
+            [[ "$flag" == "$1" ]] && exec bash "$script" "${@:2}"
+        done < <(wgp_features)
+        msg_err "Unknown option: $1"; usage; exit 1 ;;
 esac

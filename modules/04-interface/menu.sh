@@ -341,6 +341,19 @@ text_menu() {
     done
 }
 
+# ── Advanced tools (discovered from WGP-FEATURE headers) ───────────────────
+features_menu() {
+    local -a items=() scripts=(); local title path n=0 c
+    while IFS='|' read -r _ title path; do
+        ((n++)); items+=("$n" "$title"); scripts[n]="$path"
+    done < <(wgp_features)
+    ((n == 0)) && { D --msgbox "\nNo advanced tools installed yet." 7 46; return; }
+    while true; do
+        c=$(D --title " ★ Advanced Tools " --menu "\nChoose a tool:" 17 66 8 "${items[@]}") || return
+        run_tty "Advanced tool" bash "${scripts[c]}"
+    done
+}
+
 main_menu() {
     has_cmd dialog || { text_menu; return; }
     apply_theme
@@ -350,14 +363,15 @@ main_menu() {
     while true; do
         BT=$(backtitle)
         c=$(D --title " ◉ WiFi Guard Pro — Main Menu " --cancel-label "Exit" \
-            --item-help --menu "\n\Zb\Z6Welcome!\Zn Monitor, diagnose and report on your network.\n" 20 70 9 \
+            --item-help --menu "\n\Zb\Z6Welcome!\Zn Monitor, diagnose and report on your network.\n" 21 70 10 \
             1 "▣ Live Dashboard (real-time)"        "Full-screen live graphs — press q to return" \
             2 "◎ Internet Connection"                "Member 1: ping, DNS, HTTP, doctor, speed test, outages" \
             3 "⇄ Network Information"                "Member 2: IP, interfaces, Wi-Fi, public IP, LAN scan" \
             4 "▤ Network Usage"                      "Member 3: data sent/received, live bandwidth, vnStat, data cap" \
             5 "✎ Reports & Logs"                     "Member 5: TXT reports, history, trends, scheduler" \
             6 "☰ Settings"                           "Theme, data cap, ping targets, refresh rate" \
-            7 "◆ About"                              "Project & team information") || {
+            7 "◆ About"                              "Project & team information" \
+            8 "★ Advanced Tools"                     "Extra features added by each member") || {
                 D --yesno "\nExit WiFi Guard Pro?" 7 40 && break || continue; }
         case "$c" in
             1) clear; bash "$MENU_DIR/dashboard.sh" ;;
@@ -367,6 +381,7 @@ main_menu() {
             5) reports_menu ;;
             6) settings_menu ;;
             7) about_box ;;
+            8) features_menu ;;
         esac
     done
     log_info menu "Interactive menu closed"
