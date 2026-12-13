@@ -11,6 +11,11 @@ REAL_USER="${SUDO_USER:-$USER}"
 
 bash "$ROOT/modules/01-connectivity/outage_watch.sh" stop 2>/dev/null
 if [[ "$REAL_USER" != root ]]; then
+    sudo -u "$REAL_USER" bash "$ROOT/modules/10-webdash/webdash.sh" stop 2>/dev/null
+else
+    bash "$ROOT/modules/10-webdash/webdash.sh" stop 2>/dev/null
+fi
+if [[ "$REAL_USER" != root ]]; then
     sudo -u "$REAL_USER" bash "$ROOT/modules/05-reporting/scheduler.sh" remove all 2>/dev/null
 else
     bash "$ROOT/modules/05-reporting/scheduler.sh" remove all 2>/dev/null
@@ -20,5 +25,8 @@ rm -f /usr/local/bin/wifiguard && echo "✔ Removed /usr/local/bin/wifiguard"
 if [[ "${1:-}" == "--purge" ]]; then
     rm -rf "$ROOT"/reports/*.txt "$ROOT"/logs/*.log* "$ROOT"/logs/*.csv
     echo "✔ Deleted reports and logs"
+    REAL_HOME=$(getent passwd "$REAL_USER" | cut -d: -f6)
+    rm -f "${REAL_HOME:-$HOME}"/.config/wifiguard/agent*.key "${REAL_HOME:-$HOME}"/.local/state/wifiguard/chat.json
+    echo "✔ Deleted saved AI keys and chat history"
 fi
 echo "WiFi Guard Pro uninstalled. (System packages were left installed.)"

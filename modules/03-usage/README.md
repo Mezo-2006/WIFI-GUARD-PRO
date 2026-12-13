@@ -10,7 +10,7 @@
 | `quota.sh` | ★ Monthly data cap with 80/100 % warnings; top processes by connections | `bash quota.sh` | - |
 | `anomaly.sh` | ★ Traffic spikes from history and end-of-cycle forecast | `bash anomaly.sh` | `wifiguard --anomaly` |
 | `app_usage.sh` | ★ Bytes down/up per process from open TCP sockets | `bash app_usage.sh [--kv \| --watch 10]` | `wifiguard --apps` |
-| `heatmap.sh` | ★ 7 weekdays x 24 hours grid of when data is used | `bash heatmap.sh [--kv]` | `wifiguard --heatmap` |
+| `heatmap.sh` | ★ 7 weekdays x 24 hours grid of when data is used | `bash heatmap.sh [--kv]` | `wifiguard --usage-heatmap` |
 | `link_health.sh` | ★ Error/drop percentage, 0-100 score, A-F grade, likely cause | `bash link_health.sh [--window 5]` | `wifiguard --health` |
 | `chatter.sh` | ★ Night-time traffic from history, plus a live idle sample | `bash chatter.sh [--sample 10]` | `wifiguard --chatter` |
 

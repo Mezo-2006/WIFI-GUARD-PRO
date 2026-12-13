@@ -1,0 +1,6 @@
+data: {"choices":[{"index":0,"delta":{"role":"assistant","content":"Your Wi-Fi "}}]}
+
+data: {"choices":[{"index":0,"delta":{"content":"is healthy."},"finish_reason":"stop"}],"usage":{"prompt_tokens":40,"completion_tokens":6}}
+
+data: [DONE]
+

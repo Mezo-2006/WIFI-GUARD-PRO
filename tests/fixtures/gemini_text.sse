@@ -1,0 +1,4 @@
+data: {"candidates":[{"content":{"parts":[{"text":"Your Wi-Fi "}],"role":"model"},"index":0}],"usageMetadata":{"promptTokenCount":50}}
+
+data: {"candidates":[{"content":{"parts":[{"text":"is healthy."}],"role":"model"},"finishReason":"STOP","index":0}],"usageMetadata":{"promptTokenCount":50,"candidatesTokenCount":6}}
+

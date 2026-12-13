@@ -4,7 +4,7 @@
 #  • Shows WHEN data is used: 7 weekdays x 24 hours, shaded by bytes moved
 #  • Source: logs/history.csv (rx/tx kernel counters sampled by cron)
 #  Usage:  bash heatmap.sh [--kv] [--csv FILE]
-# WGP-FEATURE: --heatmap | Usage heatmap by hour and weekday
+# WGP-FEATURE: --usage-heatmap | Usage heatmap by hour and weekday
 # =============================================================================
 # shellcheck source=usage.sh
 source "$(dirname "${BASH_SOURCE[0]}")/usage.sh"

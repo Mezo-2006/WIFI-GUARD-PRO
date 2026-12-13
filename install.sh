@@ -20,7 +20,7 @@ if [[ $EUID -ne 0 ]]; then
     printf '%s✘%s Please run as root: sudo ./install.sh\n' "$R" "$N"; exit 1
 fi
 
-DEPS=(dialog iputils-ping iproute2 curl vnstat cron libnotify-bin network-manager iw dnsutils)
+DEPS=(dialog iputils-ping iproute2 curl vnstat cron libnotify-bin network-manager iw dnsutils jq traceroute qrencode python3)
 
 if [[ "${1:-}" != "--no-deps" ]]; then
     if command -v apt-get >/dev/null; then

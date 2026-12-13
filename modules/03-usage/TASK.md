@@ -11,7 +11,7 @@ this cycle's total usage against the data cap.
 
 More advanced features (each registers itself with a `# WGP-FEATURE` header):
 - `app_usage.sh` (`--apps`): bytes down/up per process from open TCP sockets
-- `heatmap.sh` (`--heatmap`): weekday x hour grid of when data is used
+- `heatmap.sh` (`--usage-heatmap`): weekday x hour grid of when data is used
 - `link_health.sh` (`--health`): error/drop score, grade and likely cause
 - `chatter.sh` (`--chatter`): background traffic while idle
 

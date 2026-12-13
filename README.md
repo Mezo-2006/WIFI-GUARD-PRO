@@ -35,12 +35,14 @@ network information, measures data usage live, and saves timestamped reports. Yo
 | **Network info** | IP address · interface names · interface status | IPv6, MAC, MTU, link speed, gateway, DNS · **Wi-Fi analyzer** (SSID, signal bars, channel) · **Nearby networks + channel congestion** · **Public IP & ISP** · **LAN device discovery with new-device alerts** · listening ports |
 | **Usage** | Data sent / received · usage statistics | **Live bandwidth sparklines** · vnStat daily/monthly/top · **Monthly data cap with 80 %/100 % warnings** · **Top processes by connections** |
 | **Interface** | Dialog menu | **4 color themes** · splash gauge · live status bar · mixed-gauge doctor · checklist report builder · **full-screen live dashboard** |
-| **Reports** | TXT reports · date/time of every operation | Pick-your-sections reports · CSV history · **trend sparklines** · log rotation · **cron scheduler** · CI with ShellCheck + 46 unit tests |
+| **AI assistant** | — | **AI Diagnose** (root cause + fixes) · **Guard chat agent** that investigates with tools and fixes with your approval · free Gemini key by default (also Hugging Face, Groq, OpenRouter, Ollama, Anthropic) · streaming answers · `/deep` for a stronger model · identifiers masked |
+| **Showcase & labs** | — | **LAN radar** (animated, `--demo`) · **traceroute visualizer** · **network weather** · **Wi-Fi spectrum + best channel** · **signal heatmap walk** · **Wi-Fi QR for guests** · **bufferbloat grade + "what can I do" verdict** · **DNS race** · **phone web dashboard** (secret link + QR) |
+| **Reports** | TXT reports · date/time of every operation | Pick-your-sections reports · CSV history · **trend sparklines** · log rotation · **cron scheduler** · CI with ShellCheck + 300+ unit tests |
 
 ## 🖥 Live dashboard
 
 ```
- ◉ WiFi Guard Pro  v1.0.0 — live network dashboard
+ ◉ WiFi Guard Pro  v1.1.0 — live network dashboard
  2026-12-01 16:35:16  •  ubuntu-vm  •  up 5d 18h 10m  •  refresh 2s
 
 ╭─ CONNECTION ──────────────────────────────────╮ ╭─ NETWORK ────────────────────────────────────╮
@@ -145,7 +147,7 @@ WIFI-GUARD-PRO/
 ## 🧪 Tests
 
 ```bash
-bash tests/run_tests.sh      # 46 offline unit tests (parsers, scoring, formatting)
+bash tests/run_tests.sh      # 300+ offline unit tests (parsers, scoring, agents, formatting)
 ```
 
 ## 📝 Example report (excerpt)

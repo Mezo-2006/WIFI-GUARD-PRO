@@ -1,0 +1,17 @@
+status=CONNECTED
+latency_ms=23.4
+jitter_ms=1.8
+loss_pct=0.0
+score=94
+grade=A
+rx_bytes=123456789
+tx_bytes=987654
+signal=72
+outages=2
+lat_hist=20.1,22.5,23.4,x,25
+score_hist=90,92,94
+hostname=my "laptop"
+iface=wlan0
+time=2026-01-02 03:04:05
+epoch=1767323045
+version=1.1.0

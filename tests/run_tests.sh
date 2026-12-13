@@ -6,6 +6,9 @@
 # =============================================================================
 TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export WGP_STATE_DIR; WGP_STATE_DIR="$(mktemp -d)"
+# Keep test logs/reports out of the project folder (user config overrides the project config)
+export XDG_CONFIG_HOME="$WGP_STATE_DIR/cfg"; mkdir -p "$XDG_CONFIG_HOME/wifiguard"
+printf 'LOG_DIR="%s"\nREPORT_DIR="%s"\n' "$WGP_STATE_DIR/logs" "$WGP_STATE_DIR/reports" > "$XDG_CONFIG_HOME/wifiguard/wifiguard.conf"
 export NO_COLOR=1
 export FIX="$TESTS_DIR/fixtures"
 

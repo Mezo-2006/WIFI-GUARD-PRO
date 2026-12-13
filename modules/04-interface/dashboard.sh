@@ -18,7 +18,8 @@ source "$DASH_DIR/../../lib/ui_kit.sh"
 # shellcheck source=/dev/null
 for f in "$WGP_MODULES"/01-connectivity/{connectivity,outage_watch}.sh \
          "$WGP_MODULES"/02-netinfo/{netinfo,wifi,public_ip}.sh \
-         "$WGP_MODULES"/03-usage/{usage,quota}.sh; do source "$f"; done
+         "$WGP_MODULES"/03-usage/{usage,quota}.sh \
+         "$WGP_MODULES"/07-visuals/weather.sh; do source "$f"; done
 unset f
 
 HIST_LEN=60
@@ -122,8 +123,9 @@ render() {
         if ((rows >= 40)); then wgp_banner | sed 's/$/\x1b[K/'; else
             printf '%s%s ◉ WiFi Guard Pro %s%s v%s — live network dashboard\e[K\n' "$C_BOLD" "$C_CYAN" "$C_RESET" "$C_GRAY" "$WGP_VERSION$C_RESET"
         fi
-        printf ' %s%s  •  %s  •  up %s  •  refresh %ss%s%s\e[K\n\e[K\n' "$C_GRAY" "$(now_ts)" "$(hostname)" \
-            "$(human_duration "$(uptime_seconds)")" "$DASHBOARD_REFRESH" "$( ((PAUSED)) && printf '  %s⏸ PAUSED' "$C_YELLOW")" "$C_RESET"
+        printf ' %s%s  •  %s  •  up %s  •  refresh %ss  •  %s%s%s%s\e[K\n\e[K\n' "$C_GRAY" "$(now_ts)" "$(hostname)" \
+            "$(human_duration "$(uptime_seconds)")" "$DASHBOARD_REFRESH" "$C_RESET$C_BOLD" "$(weather_line "${SCORE:-0}")" "$C_GRAY" \
+            "$( ((PAUSED)) && printf '  %s⏸ PAUSED' "$C_YELLOW")$C_RESET"
 
         # ── CONNECTION + NETWORK panels ─────────────────────────────────
         local -a L=() R=() st latc

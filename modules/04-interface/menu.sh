@@ -18,7 +18,8 @@ source "$MENU_DIR/../../lib/ui_kit.sh"
 for f in "$WGP_MODULES"/01-connectivity/{connectivity,diagnose,outage_watch,speedtest}.sh \
          "$WGP_MODULES"/02-netinfo/{netinfo,wifi,public_ip,lan_scan}.sh \
          "$WGP_MODULES"/03-usage/{usage,bandwidth,vnstat_stats,quota}.sh \
-         "$WGP_MODULES"/05-reporting/{logger,report,history,scheduler}.sh; do source "$f"; done
+         "$WGP_MODULES"/05-reporting/{logger,report,history,scheduler}.sh \
+         "$WGP_MODULES"/06-agent/diag_agent.sh; do source "$f"; done
 unset f
 
 TMP_OUT=$(mktemp -t wifiguard.XXXXXX)
@@ -253,6 +254,83 @@ reports_menu() {
     done
 }
 
+# ── ★ AI assistant ───────────────────────────────────────────────────────────
+ai_menu() {
+    local c v
+    while true; do
+        c=$(D --title " ✦ AI Assistant " --menu "\nGuard explains problems and fixes them — you approve every change." 17 72 6 \
+            1 "✚ AI Diagnose   (find the root cause + propose fixes)" \
+            2 "◈ Ask Guard     (chat: explain, discuss, fix)" \
+            3 "⚿ Set API key  [$AGENT_PROVIDER]" \
+            6 "◎ Provider (gemini · huggingface · groq · ollama)" \
+            4 "◷ Speed vs depth  [$AGENT_EFFORT]" \
+            5 "⊙ Share identifiers [$( ((AGENT_SHARE_IDENTIFIERS)) && echo on || echo off)]") || return
+        case "$c" in
+            1) run_tty "AI Diagnose" ai_diagnose ;;
+            2) run_tty "Ask Guard" agent_chat ;;
+            3) v=$(D --inputbox "\nPaste your API key (Gemini free key works).\nSaved to ~/.config/wifiguard/agent.$AGENT_PROVIDER.key (mode 600):" 11 72) && [[ -n "$v" ]] \
+                   && agent_save_key "$v" && D --msgbox "\nSaved." 6 30 ;;
+            4) v=$(D --radiolist "\nlow = fastest answers, high = most thorough:" 12 56 3 \
+                    low "Fast (default)" "$([[ $AGENT_EFFORT == low ]] && echo on || echo off)" \
+                    medium "Balanced" "$([[ $AGENT_EFFORT == medium ]] && echo on || echo off)" \
+                    high "Thorough" "$([[ $AGENT_EFFORT == high ]] && echo on || echo off)") && save_setting AGENT_EFFORT "$v" ;;
+            6) v=$(D --radiolist "\nFree providers (each needs its own free key; ollama needs none):" 15 66 5 \
+                    gemini "Google Gemini free tier" "$([[ $AGENT_PROVIDER == gemini ]] && echo on || echo off)" \
+                    huggingface "Hugging Face (free credits)" "$([[ $AGENT_PROVIDER == huggingface ]] && echo on || echo off)" \
+                    groq "Groq free tier (very fast)" "$([[ $AGENT_PROVIDER == groq ]] && echo on || echo off)" \
+                    openrouter "OpenRouter :free models" "$([[ $AGENT_PROVIDER == openrouter ]] && echo on || echo off)" \
+                    ollama "Ollama (local, no key)" "$([[ $AGENT_PROVIDER == ollama ]] && echo on || echo off)") \
+                   && save_setting AGENT_PROVIDER "$v" && AGENT_MODEL="" && AGENT_DEEP_MODEL="" ;;
+            5) if ((AGENT_SHARE_IDENTIFIERS)); then save_setting AGENT_SHARE_IDENTIFIERS 0; else save_setting AGENT_SHARE_IDENTIFIERS 1; fi ;;
+        esac
+    done
+}
+
+# ── ★ Showcase & labs (modules 07-10 run as their own processes) ────────────
+xrun() { bash "$WGP_MODULES/$1" "${@:2}"; }
+
+web_menu() {
+    local c
+    while true; do
+        c=$(D --title " ⌂ Phone Dashboard " --menu "\nA live page on your home network — scan the QR code with your phone." 14 72 4 \
+            1 "▶ Start (shows link + QR code)" 2 "■ Stop (link stops working)" 3 "▤ Status") || return
+        case "$c" in
+            1) run_tty "Phone Dashboard" xrun 10-webdash/webdash.sh start ;;
+            2) show_cmd "Phone Dashboard" xrun 10-webdash/webdash.sh stop ;;
+            3) show_cmd "Phone Dashboard" xrun 10-webdash/webdash.sh status ;;
+        esac
+    done
+}
+
+labs_menu() {
+    local c h
+    while true; do
+        c=$(D --title " ✧ Showcase & Labs " --menu "\nVisual tools, Wi-Fi power tools and speed labs:" 22 74 12 \
+            1  "◉ LAN radar           (live devices as blips — q to quit)" \
+            2  "◉ LAN radar demo      (fake devices, for presentations)" \
+            3  "⇢ Traceroute visualizer (where does it get slow?)" \
+            4  "☀ Network weather     (quality forecast)" \
+            5  "▥ Wi-Fi spectrum      (best channel for your router)" \
+            6  "▦ Signal heatmap walk (find dead zones)" \
+            7  "▣ Share Wi-Fi QR code (for guests)" \
+            8  "⧗ Bufferbloat grade   (lag under load + what you can do)" \
+            9  "⚑ DNS race            (fastest DNS server)" \
+            10 "⌂ Phone dashboard     (live page on your phone)") || return
+        case "$c" in
+            1)  run_tty "LAN Radar" xrun 07-visuals/radar.sh ;;
+            2)  run_tty "LAN Radar (demo)" xrun 07-visuals/radar.sh --demo ;;
+            3)  h=$(D --inputbox "\nHost to trace:" 9 50 "${PING_TARGETS%% *}") && run_tty "Traceroute" xrun 07-visuals/traceviz.sh "$h" ;;
+            4)  run_tty "Network Weather" xrun 07-visuals/weather.sh ;;
+            5)  run_tty "Wi-Fi Spectrum" xrun 08-wifitools/spectrum.sh ;;
+            6)  run_tty "Signal Heatmap" xrun 08-wifitools/heatmap.sh ;;
+            7)  run_tty "Share Wi-Fi" xrun 08-wifitools/qr_share.sh ;;
+            8)  run_tty "Bufferbloat" xrun 09-speedlab/bufferbloat.sh ;;
+            9)  run_tty "DNS Race" xrun 09-speedlab/dns_race.sh ;;
+            10) web_menu ;;
+        esac
+    done
+}
+
 # ── Settings ────────────────────────────────────────────────────────────────
 save_setting() {   # save_setting KEY VALUE → user config file
     mkdir -p "$(dirname "$WGP_CONFIG_USER")"
@@ -363,15 +441,17 @@ main_menu() {
     while true; do
         BT=$(backtitle)
         c=$(D --title " ◉ WiFi Guard Pro — Main Menu " --cancel-label "Exit" \
-            --item-help --menu "\n\Zb\Z6Welcome!\Zn Monitor, diagnose and report on your network.\n" 21 70 10 \
+            --item-help --menu "\n\Zb\Z6Welcome!\Zn Monitor, diagnose and report on your network.\n" 23 70 12 \
             1 "▣ Live Dashboard (real-time)"        "Full-screen live graphs — press q to return" \
             2 "◎ Internet Connection"                "Member 1: ping, DNS, HTTP, doctor, speed test, outages" \
             3 "⇄ Network Information"                "Member 2: IP, interfaces, Wi-Fi, public IP, LAN scan" \
             4 "▤ Network Usage"                      "Member 3: data sent/received, live bandwidth, vnStat, data cap" \
             5 "✎ Reports & Logs"                     "Member 5: TXT reports, history, trends, scheduler" \
-            6 "☰ Settings"                           "Theme, data cap, ping targets, refresh rate" \
-            7 "◆ About"                              "Project & team information" \
-            8 "★ Advanced Tools"                     "Extra features added by each member") || {
+            6 "✦ AI Assistant"                       "★ Diagnose with AI, chat with Guard, fix with your approval" \
+            7 "✧ Showcase & Labs"                    "★ Radar, traceroute, spectrum, heatmap, QR, bufferbloat, DNS race, phone dashboard" \
+            8 "★ Advanced Tools"                     "Extra features added by each team member" \
+            9 "☰ Settings"                           "Theme, data cap, ping targets, refresh rate" \
+           10 "◆ About"                              "Project & team information") || {
                 D --yesno "\nExit WiFi Guard Pro?" 7 40 && break || continue; }
         case "$c" in
             1) clear; bash "$MENU_DIR/dashboard.sh" ;;
@@ -379,9 +459,11 @@ main_menu() {
             3) netinfo_menu ;;
             4) usage_menu ;;
             5) reports_menu ;;
-            6) settings_menu ;;
-            7) about_box ;;
+            6) ai_menu ;;
+            7) labs_menu ;;
             8) features_menu ;;
+            9) settings_menu ;;
+            10) about_box ;;
         esac
     done
     log_info menu "Interactive menu closed"
