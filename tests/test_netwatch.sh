@@ -93,3 +93,38 @@ assert_true "netwatch -h: shows Usage"          "grep -q 'Usage:' <<<\"\$_nw_hel
 assert_true "netwatch -h: no WGP-FEATURE line"  "! grep -q 'WGP-FEATURE' <<<\"\$_nw_help\""
 assert_true "netwatch -h: no ==== ruler"        "! grep -q '====' <<<\"\$_nw_help\""
 unset _nw_help
+
+# --- DHCP renewal: an address that is already on the interface and is announced
+# again is a "renewed" line, not "got IPv4". A real loss then re-add is "got IPv4".
+# Fake `ip`: `addr show` lists 10.9.9.2/24 on d0; `monitor` replays FAKE_EVENTS.
+_nw_dir=$(mktemp -d)
+cat > "$_nw_dir/ip" <<'FAKE'
+#!/usr/bin/env bash
+if [[ "$1" == monitor ]]; then printf '%s\n' "${FAKE_EVENTS:-}"; exit 1; fi
+if [[ "$1" == -o && "$2" == addr ]]; then
+    echo '2: d0    inet 10.9.9.2/24 brd 10.9.9.255 scope global d0\       valid_lft 1800sec preferred_lft 1800sec'
+fi
+exit 0
+FAKE
+chmod +x "$_nw_dir/ip"
+_nw_run() { ( PATH="$_nw_dir:$PATH"; netwatch_show "$@" 2>/dev/null ); }
+_nw_old='2: d0    inet 10.9.9.2/24 scope global d0'
+_nw_new='2: d0    inet 10.9.9.7/24 scope global d0'
+
+_nw_out=$(FAKE_EVENTS="$_nw_old" _nw_run 1)
+assert_true "renewal: existing address is reported as renewed" "grep -q 'd0 renewed 10.9.9.2/24 (DHCP lease refresh, same address)' <<<\"\$_nw_out\""
+assert_true "renewal: not reported as got IPv4"                "! grep -q 'got IPv4' <<<\"\$_nw_out\""
+assert_true "renewal: summary counts it"                       "grep -q '1 event(s), 1 renewal(s)' <<<\"\$_nw_out\""
+
+_nw_out=$(FAKE_EVENTS="$_nw_new" _nw_run 1)
+assert_true "new address: reported as got IPv4"  "grep -q 'd0 got IPv4 10.9.9.7/24' <<<\"\$_nw_out\""
+assert_true "new address: not a renewal"         "! grep -q 'renew' <<<\"\$_nw_out\""
+
+_nw_out=$(FAKE_EVENTS="$_nw_old"$'\nDeleted '"$_nw_old"$'\n'"$_nw_old" _nw_run 1)
+assert_true "delete then re-add: first is a renewal"   "grep -q 'renewed 10.9.9.2/24' <<<\"\$_nw_out\""
+assert_true "delete then re-add: loss is reported"     "grep -q 'd0 lost IPv4 10.9.9.2/24' <<<\"\$_nw_out\""
+assert_true "delete then re-add: re-add is got IPv4"   "grep -q 'd0 got IPv4 10.9.9.2/24' <<<\"\$_nw_out\""
+
+rm -rf "$_nw_dir"
+unset _nw_dir _nw_out _nw_old _nw_new
+unset -f _nw_run

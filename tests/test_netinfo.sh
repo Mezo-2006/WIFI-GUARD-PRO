@@ -239,3 +239,7 @@ assert_eq "pubip show: curl missing → rc 1" "1" "$_pi_rc"
 assert_eq "pubip show: curl missing → install hint" "yes" "$(grep -q 'sudo apt install curl' <<<"$_pi_out" && echo yes || echo no)"
 assert_eq "pubip show: curl missing → no 'offline' wording" "no" "$(grep -qi 'offline' <<<"$_pi_out" && echo yes || echo no)"
 unset _pi_out _pi_rc
+assert_eq "netwatch verdict: a renewal is not a recovery" "nogood" \
+    "$(ft_netwatch_verdict <<<$'[1] wlan0 lost IPv4 10.0.0.9/24\n[2] ↻ wlan0 renewed 10.0.0.9/24 (DHCP lease refresh, same address)')"
+assert_eq "netwatch verdict: got IPv4 after a loss is still ok" "ok" \
+    "$(ft_netwatch_verdict <<<$'[1] wlan0 lost IPv4 10.0.0.9/24\n[2] + wlan0 got IPv4 10.0.0.9/24')"

@@ -66,6 +66,7 @@ netwatch_style() {
         addr_del)            printf '%s−%s' "$C_YELLOW" "$C_RESET" ;;
         up|new)              printf '%s▲%s' "$C_GREEN" "$C_RESET" ;;
         addr_add)            printf '%s+%s' "$C_GREEN" "$C_RESET" ;;
+        renew)               printf '%s↻%s' "$C_CYAN" "$C_RESET" ;;
         route_add)           printf '%s➜%s' "$C_GREEN" "$C_RESET" ;;
         *)                   printf '•' ;;
     esac
@@ -94,7 +95,8 @@ netwatch_show() {
 
     declare -A last_kind=()      # interface -> last link KIND (up or down)
     declare -A seen=()           # interface -> 1 once we know it exists
-    local line parsed kind text name events=0 prev="" rc style eof=0
+    declare -A have_addr=()      # "interface address" -> 1 while that address is on it
+    local line parsed kind text name key events=0 renewals=0 prev="" rc style eof=0
 
     # Remember the interfaces that exist now, so a later event for an unknown
     # one can be reported as a NEW interface.
@@ -102,6 +104,14 @@ netwatch_show() {
         parsed=$(parse_monitor_line "$line")
         [[ -n "$parsed" && "$line" =~ ^[0-9]+:\ ([^:@\ ]+) ]] && { last_kind[${BASH_REMATCH[1]}]="${parsed%%|*}"; seen[${BASH_REMATCH[1]}]=1; }
     done < <(ip -o link show 2>/dev/null)
+
+    # Same for addresses: one that is already here and is announced again is a
+    # DHCP lease renewal, not a newly gained address.
+    while IFS= read -r line; do
+        parsed=$(parse_monitor_line "$line")
+        text="${parsed#*|}"
+        [[ "${parsed%%|*}" == addr_add ]] && have_addr["${text%% *} ${text##* }"]=1
+    done < <(ip -o addr show 2>/dev/null)
 
     section "Network Watch  •  $(now_ts)"
     if ((secs == 0)); then
@@ -141,6 +151,17 @@ netwatch_show() {
             seen[$name]=1
         elif [[ "$kind" == gone ]]; then
             [[ "$line" =~ ^Deleted\ [0-9]+:\ ([^:@\ ]+) ]] && { unset "last_kind[${BASH_REMATCH[1]}]" "seen[${BASH_REMATCH[1]}]"; }
+        elif [[ "$kind" == addr_add || "$kind" == addr_del ]]; then
+            key="${text%% *} ${text##* }"          # "interface address"
+            if [[ "$kind" == addr_del ]]; then
+                unset "have_addr[$key]"
+            elif [[ -n "${have_addr[$key]:-}" ]]; then
+                text="${text%% *} renewed ${text##* } (DHCP lease refresh, same address)"
+                kind="renew"; style="renew"
+                renewals=$((renewals + 1))
+            else
+                have_addr[$key]=1
+            fi
         fi
         [[ "$kind|$text" == "$prev" ]] && continue   # same line twice in a row
         prev="$kind|$text"
@@ -162,7 +183,9 @@ netwatch_show() {
     exec 3<&-
     trap - INT TERM
     echo
-    msg_ok "Watched for $(human_duration "$SECONDS") — $events event(s)"
+    local extra=""
+    ((renewals > 0)) && extra=", $renewals renewal(s)"
+    msg_ok "Watched for $(human_duration "$SECONDS") — $events event(s)$extra"
     log_info netwatch "Watch ended: $events event(s) in ${SECONDS}s"
 }
 
