@@ -58,8 +58,10 @@ Wi-Fi networks on the same channel share airtime, so a crowded channel is slower
 ## public_ip.sh: public IP and ISP
 **Shows:** the address the internet sees, ISP, city, country, timezone.
 
-**Reads:** one `curl` call to the lookup service, cached 10 minutes in the state directory. `json_field`
-extracts values with `sed`.
+**Reads:** an HTTPS `curl` call to a lookup service. It tries ipinfo.io first, then ipwho.is, then
+api.ipify.org (IP only), each with a short timeout, and stops at the first good answer. The result is cached
+for 10 minutes as one small JSON file in the state directory, and the output shows which service answered.
+`json_field` extracts values with `sed`.
 
 **Concept:** Your device has a private address (like 192.168.x.x). The router uses NAT to share one public
 address for the whole network. The only way to learn the public one is to ask a server outside. This sends a
@@ -68,6 +70,9 @@ request out of your network, which is why the Privacy Engineer owns this file. T
 **TA questions**
 - *Why is the public IP different from the local IP?* NAT on the router.
 - *What happens offline?* `curl` fails and the script prints a warning.
+- *Why three services?* ipinfo.io does not answer on some networks (it timed out on ours). With a fallback
+  the feature still works. Only a plain HTTPS request leaves the machine; each service sees our public IP
+  because that is where the request comes from.
 
 ## lan_scan.sh: devices on the network and open ports
 **Shows:** every device found on the local subnet (IP, MAC, state, hostname) with the router and "NEW" marks,

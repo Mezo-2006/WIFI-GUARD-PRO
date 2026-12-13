@@ -136,8 +136,9 @@ public_ip_fetch() {
         has_cmd curl || return 1
         if fresh=$(public_ip_lookup); then
             mkdir -p "$WGP_STATE_DIR"
-            pubip_to_json <<<"$fresh" > "$PUBIP_CACHE.$$" && mv "$PUBIP_CACHE.$$" "$PUBIP_CACHE"
-            rm -f "$PUBIP_CACHE.$$"
+            # BASHPID, not $$: each background fetch (dashboard) gets its own temp file
+            pubip_to_json <<<"$fresh" > "$PUBIP_CACHE.$BASHPID" && mv "$PUBIP_CACHE.$BASHPID" "$PUBIP_CACHE"
+            rm -f "$PUBIP_CACHE.$BASHPID"
         fi
     fi
     # an old cached answer is still better than nothing when we are offline
