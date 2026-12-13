@@ -193,3 +193,42 @@ assert_eq "netwatch verdict: other interface events are ignored" "nobad" \
 assert_eq "netwatch verdict: any of several interfaces" "ok" \
     "$(ft_netwatch_verdict "eth0 wlan0" <<<$'[1] wlan0 went DOWN (switched off)\n[2] wlan0 is UP')"
 unset _ft_nw
+
+# --- public_ip.sh: parsers for each lookup service (fixtures, no network) ---
+assert_eq "pubip ipinfo → normalised lines" \
+    "public_ip=41.33.10.20|isp=AS8452 TE Data|city=Alexandria|region=Alexandria|country=EG|timezone=Africa/Cairo" \
+    "$(pubip_parse_ipinfo < "$FIX/ipinfo.json" | paste -sd'|' -)"
+assert_eq "pubip ipwho → normalised lines" \
+    "public_ip=203.0.113.7|isp=Example Telecom|city=Cairo|region=Cairo Governorate|country=EG|timezone=Africa/Cairo" \
+    "$(pubip_parse_ipwho < "$FIX/net_ipwho.json" | paste -sd'|' -)"
+assert_eq "pubip ipwho: success=false → no output" "" "$(pubip_parse_ipwho < "$FIX/net_ipwho_fail.json")"
+assert_eq "pubip plain (ipify) → IP only, rest '-'" \
+    "public_ip=203.0.113.7|isp=-|city=-|region=-|country=-|timezone=-" \
+    "$(pubip_parse_plain < "$FIX/net_ipify.txt" | paste -sd'|' -)"
+assert_eq "pubip plain: HTML error page → no output" "" "$(pubip_parse_plain <<<'<html>Error 429</html>')"
+assert_eq "pubip ipinfo: empty answer → no output" "" "$(pubip_parse_ipinfo <<<'')"
+assert_eq "pubip ipinfo: rate-limit JSON → no output" "" "$(pubip_parse_ipinfo <<<'{"status": 429, "error": "Too many requests"}')"
+assert_eq "pubip_is_ip v4"      "yes" "$(pubip_is_ip 203.0.113.7 && echo yes || echo no)"
+assert_eq "pubip_is_ip v6"      "yes" "$(pubip_is_ip 2001:db8::7 && echo yes || echo no)"
+assert_eq "pubip_is_ip garbage" "no"  "$(pubip_is_ip 'not an ip' && echo yes || echo no)"
+assert_eq "pubip_host strips scheme and path" "ipinfo.io" "$(pubip_host https://ipinfo.io/json)"
+assert_eq "pubip_host keeps ipwho.is"         "ipwho.is"  "$(pubip_host https://ipwho.is/)"
+
+# cache: a valid normalised cache is served, an old/garbage one is ignored (no crash)
+_pi_old=$PUBIP_CACHE; PUBIP_CACHE=$(mktemp)
+printf '{"ip": "203.0.113.7", "isp": "x", "source": "ipwho.is"}\n' > "$PUBIP_CACHE"
+assert_eq "pubip cache_ok: valid cache" "yes" "$(pubip_cache_ok && echo yes || echo no)"
+printf 'public_ip=203.0.113.7\nisp=x\n' > "$PUBIP_CACHE"
+assert_eq "pubip cache_ok: old key=value cache is ignored" "no" "$(pubip_cache_ok && echo yes || echo no)"
+: > "$PUBIP_CACHE"
+assert_eq "pubip cache_ok: empty cache is ignored" "no" "$(pubip_cache_ok && echo yes || echo no)"
+
+# contract with dashboard.sh: after a fetch, json_field ip < cache gives the IP (stubbed lookup, no network)
+rm -f "$PUBIP_CACHE"
+_pi_out=$( has_cmd() { return 0; }
+    public_ip_lookup() { printf 'public_ip=203.0.113.7\nisp=Ex "Tel" \\ Co\ncity=Cairo\nregion=-\ncountry=EG\ntimezone=-\nsource=ipwho.is\n'; }
+    public_ip_fetch --refresh | paste -sd'|' - )
+assert_eq "pubip contract: dashboard reads ip from the cache" "203.0.113.7" "$(json_field ip < "$PUBIP_CACHE")"
+assert_eq "pubip fetch: prints key=value from the JSON cache" \
+    "public_ip=203.0.113.7|isp=Ex Tel  Co|city=Cairo|region=-|country=EG|timezone=-|source=ipwho.is" "$_pi_out"
+rm -f "$PUBIP_CACHE"; PUBIP_CACHE=$_pi_old; unset _pi_old _pi_out
