@@ -1,0 +1,30 @@
+2: d0: <BROADCAST,NOARP> mtu 1500 qdisc noop state DOWN group default 
+    link/ether f2:21:96:99:df:c0 brd ff:ff:ff:ff:ff:ff
+2: d0: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 qdisc noqueue state UNKNOWN group default 
+    link/ether f2:21:96:99:df:c0 brd ff:ff:ff:ff:ff:ff
+multicast ff00::/8 dev d0 table local proto kernel metric 256 pref medium
+fe80::/64 dev d0 proto kernel metric 256 pref medium
+2: d0    inet6 fe80::f021:96ff:fe99:dfc0/64 scope link 
+       valid_lft forever preferred_lft forever
+local fe80::f021:96ff:fe99:dfc0 dev d0 table local proto kernel metric 0 pref medium
+2: d0    inet 10.9.9.2/24 scope global d0
+       valid_lft forever preferred_lft forever
+local 10.9.9.2 dev d0 table local proto kernel scope host src 10.9.9.2 
+10.9.9.0/24 dev d0 proto kernel scope link src 10.9.9.2 
+broadcast 10.9.9.255 dev d0 table local proto kernel scope link src 10.9.9.2 
+default via 10.9.9.1 dev d0 
+Deleted default via 10.9.9.1 dev d0 
+Deleted 2: d0    inet 10.9.9.2/24 scope global d0
+       valid_lft forever preferred_lft forever
+Deleted 10.9.9.0/24 dev d0 proto kernel scope link src 10.9.9.2 
+Deleted broadcast 10.9.9.255 dev d0 table local proto kernel scope link src 10.9.9.2 
+Deleted local 10.9.9.2 dev d0 table local proto kernel scope host src 10.9.9.2 
+2: d0: <BROADCAST,NOARP> mtu 1500 qdisc noqueue state DOWN group default 
+    link/ether f2:21:96:99:df:c0 brd ff:ff:ff:ff:ff:ff
+Deleted fe80::/64 dev d0 proto kernel metric 256 pref medium
+Deleted local fe80::f021:96ff:fe99:dfc0 dev d0 table local proto kernel metric 0 pref medium
+Deleted multicast ff00::/8 dev d0 table local proto kernel metric 256 pref medium
+Deleted 2: d0    inet6 fe80::f021:96ff:fe99:dfc0/64 scope link 
+       valid_lft forever preferred_lft forever
+Deleted 2: d0: <BROADCAST,NOARP> mtu 1500 qdisc noop state DOWN group default 
+    link/ether f2:21:96:99:df:c0 brd ff:ff:ff:ff:ff:ff

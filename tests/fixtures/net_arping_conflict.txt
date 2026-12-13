@@ -1,0 +1,4 @@
+ARPING 192.168.1.5 from 0.0.0.0 eth0
+Unicast reply from 192.168.1.5 [AA:BB:CC:DD:EE:FF]  1.234ms
+Sent 1 probes (1 broadcast(s))
+Received 1 response(s)

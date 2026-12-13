@@ -1,0 +1,38 @@
+{
+    "ip": "203.0.113.7",
+    "success": true,
+    "type": "IPv4",
+    "continent": "Africa",
+    "continent_code": "AF",
+    "country": "Egypt",
+    "country_code": "EG",
+    "region": "Cairo Governorate",
+    "region_code": "C",
+    "city": "Cairo",
+    "latitude": 30.0,
+    "longitude": 31.2,
+    "is_eu": false,
+    "postal": "00000",
+    "calling_code": "20",
+    "capital": "Cairo",
+    "borders": "IL,LY,PS,SD",
+    "flag": {
+        "img": "https://cdn.ipwhois.io/flags/eg.svg",
+        "emoji": "🇪🇬",
+        "emoji_unicode": "U+1F1EA U+1F1EC"
+    },
+    "connection": {
+        "asn": 64496,
+        "org": "Example-Data-Routes",
+        "isp": "Example Telecom",
+        "domain": "example.net"
+    },
+    "timezone": {
+        "id": "Africa/Cairo",
+        "abbr": "EET",
+        "is_dst": false,
+        "offset": 7200,
+        "utc": "+02:00"
+    },
+    "readme": "https://ipwhois.io/docs"
+}
