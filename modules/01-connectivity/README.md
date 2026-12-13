@@ -1,19 +1,41 @@
 # Member 1: Internet Connection Monitoring
 
+## ▶ How to run
+
+```bash
+cd /mnt/c/Users/NextGen/OneDrive/Documents/GitHub/WIFI-GUARD-PRO   # go to the project folder (WSL path)
+bash wifiguard.sh                 # open the interactive menu (Dialog)
+```
+
+| Command | What it does |
+|---|---|
+| `bash wifiguard.sh --check` | Full internet check (status, latency, DNS, HTTP, grade) |
+| `bash wifiguard.sh --quick` | One-line online/offline answer |
+| `bash wifiguard.sh --doctor` | Network Doctor: finds where the connection breaks |
+| `bash wifiguard.sh --speed` | Speed test |
+| `bash wifiguard.sh --watch start` | Start the outage watcher (also `live`, `status`, `stop`) |
+| `bash wifiguard.sh --dnsbench` | Find the fastest DNS server |
+| `bash wifiguard.sh --bufferbloat` | Latency under load |
+| `bash wifiguard.sh --arpguard` | ARP spoofing check on the router |
+| `bash wifiguard.sh --help` | List every option |
+
+- Run it in the **Ubuntu terminal**, not PowerShell. `--check` alone is not a command: it needs `bash wifiguard.sh` in front.
+- After `sudo ./install.sh` the short form `wifiguard --check` works from any folder (the installer links `wifiguard` into `/usr/local/bin`).
+
 Answers one question: **is the internet working, and if not, where does it break?**
-Every script can be run alone (`bash <file>`) or through the `wifiguard` command from the project root.
+Every script can be run alone (`bash <file>`) or through `bash wifiguard.sh` from the project root.
 
 ## Files
 
-| File | What it does | Run alone | Via `wifiguard` |
+| File | What it does | Run alone | Via `bash wifiguard.sh` |
 |---|---|---|---|
-| `connectivity.sh` | Pings all `PING_TARGETS` **in parallel**, shows CONNECTED / LIMITED / DISCONNECTED. Uses the **median** latency. Falls back to **TCP 443** when ICMP is blocked. Detects **captive portals**. Also DNS + HTTP check, jitter, loss, score and grade. | `bash connectivity.sh` · `--quick` · `--kv` · `--help` | `wifiguard --check` · `wifiguard --quick` (`--kv` is standalone only) |
-| `diagnose.sh` | Network Doctor: 7 layers (interface, IP, gateway, gateway ping, internet by IP, DNS, HTTP). Prints root cause + fix. A gateway that ignores ping but still forwards traffic is a **WARN**, not a FAIL. | `bash diagnose.sh` · `--raw` | `wifiguard --doctor` |
-| `outage_watch.sh` | Background daemon. Probes every `WATCH_INTERVAL` s and declares an outage only after `WATCH_FAIL_THRESHOLD` failed checks in a row (**debounce**). Logs start, end and duration. One instance (**flock**). `USR1` = live snapshot, `HUP` = reload config. | `bash outage_watch.sh start\|stop\|status\|stats\|live\|reload\|run` | `wifiguard --watch <action>` (default `status`) |
-| `speedtest.sh` | curl download/upload test + latency, with a rating. | `bash speedtest.sh` · `--kv` | `wifiguard --speed` |
-| `dns_benchmark.sh` | Times resolvers with `dig`, ranks by failures then speed. | `bash dns_benchmark.sh` | `wifiguard --dnsbench` |
-| `bufferbloat.sh` | Ping idle, then under download and upload load. Added latency gives a grade. Load is proven from `/proc/net/dev`. | `bash bufferbloat.sh` · `--kv` · `--no-upload` | `wifiguard --bufferbloat [--kv] [--no-upload]` |
-| `arp_guard.sh` | Remembers the router MAC and alerts when it changes (ARP spoofing). | `bash arp_guard.sh` · `--kv` · `--trust` | `wifiguard --arpguard [--kv] [--trust]` |
+| `connectivity.sh` | Pings all `PING_TARGETS` **in parallel**, shows CONNECTED / LIMITED / DISCONNECTED. Uses the **median** latency. Falls back to **TCP 443** when ICMP is blocked. Detects **captive portals**. Also DNS + HTTP check, jitter, loss, score and grade. | `bash connectivity.sh` · `--quick` · `--kv` · `--help` | `bash wifiguard.sh --check` · `bash wifiguard.sh --quick` (`--kv` is standalone only) |
+| `diagnose.sh` | Network Doctor: 7 layers (interface, IP, gateway, gateway ping, internet by IP, DNS, HTTP). Prints root cause + fix. A gateway that ignores ping but still forwards traffic is a **WARN**, not a FAIL. | `bash diagnose.sh` · `--raw` | `bash wifiguard.sh --doctor` |
+| `outage_watch.sh` | Background daemon. Probes every `WATCH_INTERVAL` s and declares an outage only after `WATCH_FAIL_THRESHOLD` failed checks in a row (**debounce**). Logs start, end and duration. One instance (**flock**). `USR1` = live snapshot, `HUP` = reload config. | `bash outage_watch.sh start\|stop\|status\|stats\|live\|reload\|run` | `bash wifiguard.sh --watch <action>` (default `status`) |
+| `speedtest.sh` | curl download/upload test + latency, with a rating. | `bash speedtest.sh` · `--kv` | `bash wifiguard.sh --speed` |
+| `dns_benchmark.sh` | Times resolvers with `dig`, ranks by failures then speed. | `bash dns_benchmark.sh` | `bash wifiguard.sh --dnsbench` |
+| `bufferbloat.sh` | Ping idle, then under download and upload load. Added latency gives a grade. Load is proven from `/proc/net/dev`. | `bash bufferbloat.sh` · `--kv` · `--no-upload` | `bash wifiguard.sh --bufferbloat [--kv] [--no-upload]` |
+| `arp_guard.sh` | Remembers the router MAC and alerts when it changes (ARP spoofing). | `bash arp_guard.sh` · `--kv` · `--trust` | `bash wifiguard.sh --arpguard [--kv] [--trust]` |
 
 `dns_benchmark.sh`, `bufferbloat.sh` and `arp_guard.sh` register themselves with a `# WGP-FEATURE: --flag | Menu title` header line, so the CLI and the menu pick them up with no router edit.
 
@@ -101,21 +123,21 @@ Set in `config/wifiguard.conf` (shared) or `~/.config/wifiguard/wifiguard.conf`.
 
 ## Demo script for the TA
 
-Run from the project root (`wifiguard` or `./wifiguard.sh`; replace `<iface>` with the name from `ip route`).
+Run from the project root (`bash wifiguard.sh`; replace `<iface>` with the name from `ip route`).
 
-1. **Check**: `wifiguard --check`, then `bash modules/01-connectivity/connectivity.sh --kv; echo "exit=$?"` to show the keys and the exit code.
-2. **Doctor, healthy**: `wifiguard --doctor` (7 PASS).
-3. **Doctor, failure**: `sudo ip link set <iface> down`, then `wifiguard --doctor` (FAIL at layer 1 with the fix `sudo ip link set <iface> up`), then `sudo ip link set <iface> up`.
+1. **Check**: `bash wifiguard.sh --check`, then `bash modules/01-connectivity/connectivity.sh --kv; echo "exit=$?"` to show the keys and the exit code.
+2. **Doctor, healthy**: `bash wifiguard.sh --doctor` (7 PASS).
+3. **Doctor, failure**: `sudo ip link set <iface> down`, then `bash wifiguard.sh --doctor` (FAIL at layer 1 with the fix `sudo ip link set <iface> up`), then `sudo ip link set <iface> up`.
    Warning: inside **WSL**, taking the interface down can break WSL networking until WSL is restarted. Use an Ubuntu VM for this step.
-4. **Watcher**: `wifiguard --watch start`, `wifiguard --watch live` (USR1 snapshot), `wifiguard --watch status`, then `wifiguard --watch stop`. Optional: run a short outage (step 3) while it runs, then `cat logs/outages.csv`.
-5. **Bufferbloat**: `wifiguard --bufferbloat` (use `--no-upload` for a shorter run).
-6. **ARP guard**: `wifiguard --arpguard` (learns the router MAC). To show the ALERT without touching the network, point it at a fake baseline:
+4. **Watcher**: `bash wifiguard.sh --watch start`, `bash wifiguard.sh --watch live` (USR1 snapshot), `bash wifiguard.sh --watch status`, then `bash wifiguard.sh --watch stop`. Optional: run a short outage (step 3) while it runs, then `cat logs/outages.csv`.
+5. **Bufferbloat**: `bash wifiguard.sh --bufferbloat` (use `--no-upload` for a shorter run).
+6. **ARP guard**: `bash wifiguard.sh --arpguard` (learns the router MAC). To show the ALERT without touching the network, point it at a fake baseline:
    ```bash
    echo "$(ip route | awk '/default/{print $3; exit}') aa:bb:cc:dd:ee:ff x 0" > /tmp/fake_baseline
-   ARP_BASELINE_FILE=/tmp/fake_baseline wifiguard --arpguard    # verdict ALERT
+   ARP_BASELINE_FILE=/tmp/fake_baseline bash wifiguard.sh --arpguard    # verdict ALERT
    ```
    The real baseline is not changed. (`--trust` would overwrite the fake file, not the real one.)
-7. **DNS benchmark**: `wifiguard --dnsbench`.
+7. **DNS benchmark**: `bash wifiguard.sh --dnsbench`.
 
 ## Requirements
 
