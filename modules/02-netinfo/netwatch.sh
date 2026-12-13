@@ -68,6 +68,7 @@ netwatch_style() {
         addr_add)            printf '%s+%s' "$C_GREEN" "$C_RESET" ;;
         renew)               printf '%s↻%s' "$C_CYAN" "$C_RESET" ;;
         route_add)           printf '%s➜%s' "$C_GREEN" "$C_RESET" ;;
+        route_chg)           printf '%s~%s' "$C_YELLOW" "$C_RESET" ;;
         *)                   printf '•' ;;
     esac
 }
@@ -83,6 +84,9 @@ netwatch_stop_monitor() {   # kill the child so no orphan `ip monitor` is left
     fi
 }
 
+# netwatch_has_default 4|6 → true if the main routing table still has a default route of that family
+netwatch_has_default() { [[ -n "$(ip -"$1" route show default 2>/dev/null)" ]]; }
+
 # netwatch_show [SECONDS]   (0 = until Ctrl+C)
 netwatch_show() {
     local secs="${1-$NETWATCH_DEFAULT_SECONDS}"
@@ -96,7 +100,7 @@ netwatch_show() {
     declare -A last_kind=()      # interface -> last link KIND (up or down)
     declare -A seen=()           # interface -> 1 once we know it exists
     declare -A have_addr=()      # "interface address" -> 1 while that address is on it
-    local line parsed kind text name key events=0 renewals=0 prev="" rc style eof=0
+    local line parsed kind text name key family events=0 renewals=0 prev="" rc style eof=0
 
     # Remember the interfaces that exist now, so a later event for an unknown
     # one can be reported as a NEW interface.
@@ -138,8 +142,15 @@ netwatch_show() {
         [[ -z "$parsed" ]] && continue
         kind="${parsed%%|*}"; text="${parsed#*|}"; style="$kind"
 
+        # A deleted default route is only "no path" if no other default route is left
+        if [[ "$kind" == route_del ]]; then
+            family=4; [[ "$line" =~ default\ via\ [^\ ]*: ]] && family=6
+            if netwatch_has_default "$family"; then
+                text="${text% removed — no path to the internet!} replaced — another default route is still active"
+                kind="route_chg"; style="route_chg"
+            fi
         # Link events: skip a repeated state, call an unseen interface "new"
-        if [[ "$kind" == up || "$kind" == down ]]; then
+        elif [[ "$kind" == up || "$kind" == down ]]; then
             [[ "$line" =~ ^[0-9]+:\ ([^:@\ ]+) ]] && name="${BASH_REMATCH[1]}"
             [[ "${last_kind[$name]:-}" == "$kind" ]] && continue
             last_kind[$name]="$kind"          # remember up/down for next time

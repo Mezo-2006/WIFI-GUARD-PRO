@@ -128,3 +128,53 @@ assert_true "delete then re-add: re-add is got IPv4"   "grep -q 'd0 got IPv4 10.
 rm -rf "$_nw_dir"
 unset _nw_dir _nw_out _nw_old _nw_new
 unset -f _nw_run
+
+# --- default route deleted while another default is still active: "replaced", not
+# "removed — no path". netwatch_has_default 4|6 asks `ip -4/-6 route show default`.
+# Fake `ip`: that query prints one default route only when FAKE_DEFAULT=1.
+_nw_dir=$(mktemp -d)
+cat > "$_nw_dir/ip" <<'FAKE'
+#!/usr/bin/env bash
+if [[ "$1" == monitor ]]; then printf '%s\n' "${FAKE_EVENTS:-}"; exit 1; fi
+if [[ "$1" == -4 && "$2" == route && "$3" == show && "$4" == default ]]; then
+    [[ "${FAKE_DEFAULT:-}" == 1 ]] && echo 'default via 10.9.9.1 dev d0 proto dhcp metric 100'
+fi
+exit 0
+FAKE
+chmod +x "$_nw_dir/ip"
+_nw_run() { ( PATH="$_nw_dir:$PATH"; netwatch_show "$@" 2>/dev/null ); }
+_nw_del='Deleted default via 10.9.9.1 dev d0 proto dhcp metric 20100'
+
+_nw_out=$(FAKE_DEFAULT=1 FAKE_EVENTS="$_nw_del" _nw_run 1)
+assert_true "default del, another active: says replaced" \
+    "grep -q 'Default route via 10.9.9.1 on d0 replaced — another default route is still active' <<<\"\$_nw_out\""
+assert_true "default del, another active: no 'no path'"  "! grep -q 'no path' <<<\"\$_nw_out\""
+assert_true "default del, another active: no 'removed'"  "! grep -q 'removed' <<<\"\$_nw_out\""
+assert_true "default del, another active: yellow ~ marker" \
+    "grep 'Default route via' <<<\"\$_nw_out\" | grep -q '~'"
+
+_nw_out=$(FAKE_EVENTS="$_nw_del" _nw_run 1)
+assert_true "default del, none left: removed — no path" \
+    "grep -q 'removed — no path to the internet!' <<<\"\$_nw_out\""
+assert_true "default del, none left: not 'replaced'" "! grep -q 'replaced' <<<\"\$_nw_out\""
+
+# the real VM sequence: new metric-20100 route, metric-100 route, then 20100 deleted
+_nw_out=$(FAKE_DEFAULT=1 FAKE_EVENTS=$'default via 10.9.9.1 dev d0 proto dhcp metric 20100\ndefault via 10.9.9.1 dev d0 proto dhcp metric 100\n'"$_nw_del" _nw_run 1)
+assert_true "VM sequence: route add is reported"  "grep -q 'internet path added' <<<\"\$_nw_out\""
+assert_true "VM sequence: last route line is 'replaced'" \
+    "grep 'Default route' <<<\"\$_nw_out\" | tail -n 1 | grep -q 'another default route is still active'"
+assert_true "VM sequence: nothing says 'no path'" "! grep -q 'no path' <<<\"\$_nw_out\""
+
+assert_true "netwatch_has_default 4 succeeds when a default exists" \
+    "( PATH=\"$_nw_dir:\$PATH\"; FAKE_DEFAULT=1 netwatch_has_default 4 )"
+assert_true "netwatch_has_default 4 fails when none exists" \
+    "! ( PATH=\"$_nw_dir:\$PATH\"; netwatch_has_default 4 )"
+
+# field_test verdict: a lone "replaced" line is not a bad event
+# (test_netinfo.sh sources field_test.sh and runs before this file)
+declare -F ft_netwatch_verdict >/dev/null && assert_eq "verdict: 'replaced' default route is not a bad event" "nobad" \
+    "$(ft_netwatch_verdict <<<'[x] ~ Default route via 10.0.0.1 on wlan0 replaced — another default route is still active')"
+
+rm -rf "$_nw_dir"
+unset _nw_dir _nw_out _nw_del
+unset -f _nw_run

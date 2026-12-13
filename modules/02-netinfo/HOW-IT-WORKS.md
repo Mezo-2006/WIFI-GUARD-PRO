@@ -169,7 +169,9 @@ or the default route is added or removed. Ends with an event count. Default 60 s
 
 **Reads:** `ip monitor link address route`. `parse_monitor_line` turns each raw line into `KIND|TEXT`.
 The `LOWER_UP` flag in `<...>` means a real link (carrier). `UP` without `LOWER_UP` means no carrier.
-A line starting with `Deleted` means removal.
+A line starting with `Deleted` means removal. When a default route is deleted, the script asks
+`ip route show default` whether another one is still there. NetworkManager often adds a temporary second default route
+while reconnecting and then deletes it, so that case is shown as "replaced", not "no path to the internet".
 
 **Concept:** **Netlink** is a socket between the kernel and user programs. `ip monitor` subscribes to it, so the
 kernel pushes an event the moment something changes. That is **event-driven**, not polling, so it uses
