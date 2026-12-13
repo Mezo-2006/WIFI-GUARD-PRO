@@ -441,7 +441,8 @@ main_menu() {
     while true; do
         BT=$(backtitle)
         c=$(D --title " ◉ WiFi Guard Pro — Main Menu " --cancel-label "Exit" \
-            --item-help --menu "\n\Zb\Z6Welcome!\Zn Monitor, diagnose and report on your network.\n" 23 70 12 \
+            --item-help --menu "\n\Zb\Z6Welcome!\Zn Monitor, diagnose and report on your network.\n" 24 70 13 \
+            0 "◈ Command Center (new)"              "★ Full-screen live control room for every tool — press q to return" \
             1 "▣ Live Dashboard (real-time)"        "Full-screen live graphs — press q to return" \
             2 "◎ Internet Connection"                "Member 1: ping, DNS, HTTP, doctor, speed test, outages" \
             3 "⇄ Network Information"                "Member 2: IP, interfaces, Wi-Fi, public IP, LAN scan" \
@@ -454,6 +455,7 @@ main_menu() {
            10 "◆ About"                              "Project & team information") || {
                 D --yesno "\nExit WiFi Guard Pro?" 7 40 && break || continue; }
         case "$c" in
+            0) clear; bash "$MENU_DIR/command_center.sh" ;;
             1) clear; bash "$MENU_DIR/dashboard.sh" ;;
             2) connection_menu ;;
             3) netinfo_menu ;;

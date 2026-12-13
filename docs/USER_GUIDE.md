@@ -3,16 +3,38 @@
 ## Main menu
 ```
 ◉ WiFi Guard Pro — Main Menu
+  0  ◈ Command Center (new)
   1  ▣ Live Dashboard (real-time)
   2  ◎ Internet Connection      ← Member 1
   3  ⇄ Network Information      ← Member 2
   4  ▤ Network Usage            ← Member 3
   5  ✎ Reports & Logs           ← Member 5
-  6  ☰ Settings
-  7  ◆ About
+  6  ✦ AI Assistant
+  7  ✧ Showcase & Labs
+  8  ★ Advanced Tools           ← extra features from every member
+  9  ☰ Settings
+ 10  ◆ About
 ```
 The top bar always shows: interface, IP, online/offline status, latency and time.
 Navigate with ↑ ↓, Enter to select, Esc / Tab+Enter on *Back* to go back.
+
+## 0 · Command Center (`wifiguard --ui`)
+A full-screen live control room. The **Overview** page shows the connection pulse, quality score,
+traffic and latency graphs, network and health cards. The other 7 categories list every tool;
+the right card explains the selected tool and shows its exact command.
+
+| Key | Action |
+|---|---|
+| ↑ ↓ (or k j) | Move in the focused panel |
+| ← → / Tab | Switch between the sidebar and the tool list |
+| 1 … 8 | Jump to a category |
+| Enter | Open a category / launch the selected tool |
+| / | Command palette: type to search all tools, Enter to run |
+| r · d · s · w | Report in the background · Network Doctor · speed test · watcher on/off |
+| t · p · ? · q | Next theme · pause graphs · help · quit |
+
+Tools run full screen; when they finish, press any key to return. Ctrl+C stops only the tool.
+Needs a terminal of at least 90×28. Set `WGP_CC_TRANSPARENT=1` to keep your terminal's own background.
 
 ## 1 · Live Dashboard
 Refreshes every 2 s (configurable).

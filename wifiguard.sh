@@ -4,6 +4,7 @@
 #  Advanced Network Monitoring System in Bash (OS Project — Idea 1)
 #
 #  wifiguard                 Interactive Dialog menu (default)
+#  wifiguard --ui            ★ Command Center: full-screen live control room
 #  wifiguard --dashboard     Live full-screen dashboard
 #  wifiguard --check         Internet connection check     --quick   one-ping check
 #  wifiguard --doctor        Automatic network diagnosis
@@ -42,7 +43,7 @@ run() { bash "$M/$1" "${@:2}"; }
 
 usage() {
     wgp_banner
-    sed -n '6,25p' "$WGP_ROOT/wifiguard.sh" | sed 's/^#  /  /'
+    sed -n '6,26p' "$WGP_ROOT/wifiguard.sh" | sed 's/^#  /  /'
     local flag title _
     while IFS='|' read -r flag title _; do
         printf '  wifiguard %-15s %s\n' "$flag" "$title"
@@ -52,6 +53,7 @@ usage() {
 
 case "${1:---menu}" in
     --menu|-m)       exec bash "$M/04-interface/menu.sh" ;;
+    --ui|-U|--command-center) exec bash "$M/04-interface/command_center.sh" "${@:2}" ;;
     --dashboard|-D)  exec bash "$M/04-interface/dashboard.sh" ;;
     --check|-c)      run 01-connectivity/connectivity.sh ;;
     --quick|-q)      run 01-connectivity/connectivity.sh --quick ;;

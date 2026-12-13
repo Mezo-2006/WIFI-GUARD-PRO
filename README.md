@@ -34,7 +34,7 @@ network information, measures data usage live, and saves timestamped reports. Yo
 | **Connection** | Ping check · Connected/Disconnected status · failure detection | Multi-target latency/jitter/loss · DNS + HTTP + captive-portal check · **Quality score 0–100 with grade** · **Network Doctor** auto-diagnosis · **Speed test** · **Outage watcher daemon** with desktop alerts |
 | **Network info** | IP address · interface names · interface status | IPv6, MAC, MTU, link speed, gateway, DNS · **Wi-Fi analyzer** (SSID, signal bars, channel) · **Nearby networks + channel congestion** · **Public IP & ISP** · **LAN device discovery with new-device alerts** · listening ports |
 | **Usage** | Data sent / received · usage statistics | **Live bandwidth sparklines** · vnStat daily/monthly/top · **Monthly data cap with 80 %/100 % warnings** · **Top processes by connections** |
-| **Interface** | Dialog menu | **4 color themes** · splash gauge · live status bar · mixed-gauge doctor · checklist report builder · **full-screen live dashboard** |
+| **Interface** | Dialog menu | **Command Center** (live control room for all tools, palette search) · **4 color themes** · splash gauge · live status bar · mixed-gauge doctor · checklist report builder · **full-screen live dashboard** |
 | **AI assistant** | — | **AI Diagnose** (root cause + fixes) · **Guard chat agent** that investigates with tools and fixes with your approval · free Gemini key by default (also Hugging Face, Groq, OpenRouter, Ollama, Anthropic) · streaming answers · `/deep` for a stronger model · identifiers masked |
 | **Showcase & labs** | — | **LAN radar** (animated, `--demo`) · **traceroute visualizer** · **network weather** · **Wi-Fi spectrum + best channel** · **signal heatmap walk** · **Wi-Fi QR for guests** · **bufferbloat grade + "what can I do" verdict** · **DNS race** · **phone web dashboard** (secret link + QR) |
 | **Reports** | TXT reports · date/time of every operation | Pick-your-sections reports · CSV history · **trend sparklines** · log rotation · **cron scheduler** · CI with ShellCheck + 300+ unit tests |
@@ -69,6 +69,32 @@ network information, measures data usage live, and saves timestamped reports. Yo
 ```
 *(In a real terminal it's fully colored. Screenshots of each screen go in `docs/screenshots/`.)*
 
+## ◈ Command Center (`wifiguard --ui`)
+
+A full-screen control room for **every** feature, written in pure Bash:
+
+* **Live overview**: an EKG-style *pulse* of your connection (one heartbeat per ping, flatlines when you go offline), a big quality score with grade and forecast, a mirrored braille **traffic graph** (download up, upload down), a **latency graph** colored by your own warn/bad thresholds, plus network and health cards.
+* **Every tool in one place**: a sidebar with 8 categories and 49 tools. Any script with a `# WGP-FEATURE:` header shows up automatically. The detail card shows what a tool does, its exact CLI command and the doc from its script header.
+* **Command palette** (`/`): live search across all tools. Tools open full screen and you come back when they finish (Ctrl+C stops the tool, not the Command Center).
+* **Animated gradient logo**, big clock, boot sequence that checks your real dependencies, toasts, background report (`r`), 4 themes (`t`: neon, matrix, sunset, ocean). Uses truecolor when the terminal supports it, otherwise 256 colors.
+
+```
+╭─ NAVIGATE ─────────────╮ ╭─ PULSE ─────────────────────── steady · 8.8.8.8 ─╮ ╭─ QUALITY ──────────────────╮
+│▌◉ 1 Overview           │ │ ⠀⠀⠀⠀⢀⠀⠀⠀⠀⠀⢀⠀⠀⠀⠀⠀⢀⠀⠀⠀⠀⠀⢀⠀⠀⠀⠀⠀⢀⠀⠀⠀⠀⠀⢀⠀⠀⠀⠀⠀⢀⠀⠀⠀⠀ │ │  ██▀▀██ ▀▀██     A         │
+│ ◎ 2 Connection      11 │ │ ⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⢸⡇⠀⠀⠀ │ │  ▀▀▀▀██   ██               │
+│ ◈ 3 Network          6 │ │ ⠤⠤⠊⣾⣧⠊⠑⠤⠊⣾⣧⠊⠑⠤⠊⣾⣧⠊⠑⠤⠊⣾⣧⠊⠑⠤⠊⣾⣧⠊⠑⠤⠊⣾⣧⠊⠑⠤⠊⣾⣧⠊⠑⠤ │ │  ▀▀▀▀▀▀ ▀▀▀▀▀▀  /100       │
+│ ▤ 4 Usage            8 │ │ ⠀⠀⠀⠁⣿⠀⠀⠀⠀⠁⣿⠀⠀⠀⠀⠁⣿⠀⠀⠀⠀⠁⣿⠀⠀⠀⠀⠁⣿⠀⠀⠀⠀⠁⣿⠀⠀⠀⠀⠁⣿⠀⠀⠀⠀ │ │  ━━━━━━━━━━━━━━━━━━━━━───  │
+│ ▦ 5 Reports          5 │ │ ♥ 40.6 ms   jitter 3.6 ms   loss 0%   probes 60  │ │  forecast Clear · stable   │
+│ ✦ 6 AI Assistant     3 │ ╰──────────────────────────────────────────────────╯ ╰────────────────────────────╯
+│ ✧ 7 Showcase Labs   13 │ ╭─ TRAFFIC · eth0 ──────────────────────────────── ↓ 9.6Mbps  ↑ 253Kbps ─╮
+│ ☰ 8 Classic UI       3 │ │ ⠀⠀⠀⠀⠀⠀⠀⢀⣀⠀⠀⠀⠀⠀⠀⢠⣤⡄⠀⠀⠀⠀⠀⠀⠀⣠⣴⣶⣦⣄⠀⠀⠀⠀⠀⠀⠀⢀⣀⣀⠀⠀⠀⠀⠀⣀⣤⣶⣿⣿⣷⣦⡀⠀⠀⠀⠀ │
+│ ── live ───────────────│ │ ⣀⣀⣠⣤⣤⣶⣿⣿⣿⣷⣤⣤⣤⣴⣿⣿⣿⣿⣷⣤⣄⣀⣴⣿⣿⣿⣿⣿⣿⣿⣷⣤⣤⣤⣶⣿⣿⣿⣿⣷⣦⣤⣴⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣤⣤⣀ │
+│  ● ONLINE              │ │ ⠉⠉⠉⠛⠛⠛⠛⠋⠉⠉⠉⠉⠉⠉⠛⠛⠛⠋⠉⠉⠉⠉⠉⠉⠙⠛⠛⠛⠋⠉⠉⠉⠉⠉⠉⠉⠛⠛⠛⠉⠉⠉⠉⠉⠉⠙⠛⠛⠛⠛⠋⠉⠉⠉⠉⠉⠉ │
+ ● ONLINE  40.6 ms │ ↓9.6M ↑253K │ eth0 192.168.1.42/24                          theme neon · ? help
+```
+Keys: `↑↓` move · `←→`/`Tab` focus · `⏎` run · `/` search · `1-8` jump · `r` report · `d` doctor · `s` speed · `w` watcher · `t` theme · `?` help · `q` quit.
+It needs at least a 90×28 terminal (the big logo and clock appear from 40 rows / 110 columns). `wifiguard --ui --no-intro` skips the boot animation.
+
 ## 🚀 Quick start
 
 ```bash
@@ -81,6 +107,7 @@ wifiguard                  # interactive menu
 | Command | What it does |
 |---|---|
 | `wifiguard` | Interactive Dialog menu |
+| `wifiguard --ui` | ★ Command Center: full-screen live control room for every tool |
 | `wifiguard --dashboard` | Live full-screen dashboard |
 | `wifiguard --check` | Internet connection check |
 | `wifiguard --doctor` | Layer-by-layer diagnosis + fix suggestion |
@@ -124,6 +151,7 @@ WIFI-GUARD-PRO/
 │   │   └── quota.sh           #  ★ data cap + top processes
 │   ├── 04-interface/          # 👤 Member 4: Interface Development
 │   │   ├── menu.sh            #    Dialog menus wired to every module
+│   │   ├── command_center.sh  #  ★ Command Center (wifiguard --ui)
 │   │   ├── dashboard.sh       #  ★ live full-screen dashboard
 │   │   └── themes/            #  ★ cyber · ocean · matrix · sunset
 │   └── 05-reporting/          # 👤 Member 5: Reporting & Documentation
