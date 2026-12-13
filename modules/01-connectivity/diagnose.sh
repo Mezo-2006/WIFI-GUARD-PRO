@@ -50,12 +50,19 @@ doctor_step() {
             gw=$(default_gateway)
             if [[ -z "$gw" ]]; then echo "FAIL|Skipped (no gateway)|Fix the default gateway first"
             elif ping -n -c 2 -W 1 "$gw" >/dev/null 2>&1; then echo "PASS|Router $gw answers|"
+            elif is_online; then echo "WARN|Router $gw ignores ping, but forwards traffic|No action needed — many routers block ping"
             else echo "FAIL|Router $gw not responding|Restart the router / move closer to the access point"; fi ;;
         5)
-            local t
+            local t r hp
             for t in $PING_TARGETS; do
                 if ping -n -c 2 -W 2 "$t" >/dev/null 2>&1; then echo "PASS|$t reachable|"; return; fi
             done
+            # No ping answered: maybe only ICMP is filtered — try a TCP connect
+            if r=$(tcp_reach); then
+                hp="${r#* }"
+                echo "WARN|ICMP blocked; TCP ${hp##*:} to ${hp%:*} works (${r%% *} ms)|Firewall drops ping — internet works; allow ICMP echo if you need ping"
+                return
+            fi
             echo "FAIL|No public IP reachable|ISP outage or router WAN down — check router lights / call ISP" ;;
         6)
             if ip=$(dns_check "$DNS_TEST_HOST"); then echo "PASS|$DNS_TEST_HOST → $ip|"
