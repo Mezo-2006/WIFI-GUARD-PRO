@@ -1,7 +1,0 @@
-qdisc tbf 8001: root refcnt 2 rate 1Mbit burst 125000b lat 400ms
-qdisc ingress ffff: parent ffff:fff1 ----------------
-filter protocol all pref 1 u32 chain 0
-filter protocol all pref 1 u32 chain 0 fh 800: ht divisor 1
-filter protocol all pref 1 u32 chain 0 fh 800::800 order 2048 key ht 800 bkt 0 flowid :1 not_in_hw
-  match 00000000/00000000 at 0
- police 0x1 rate 1Mbit burst 125Kb mtu 2Kb action drop overhead 0b
