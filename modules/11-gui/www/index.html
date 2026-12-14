@@ -105,7 +105,7 @@ input:focus{border-color:var(--acc)}
 .drawer{position:fixed;inset:0 0 0 auto;width:min(720px,100%);background:var(--panel);border-left:1px solid var(--line);box-shadow:-20px 0 60px rgba(0,0,0,.4);transform:translateX(105%);transition:.3s;z-index:20;display:flex;flex-direction:column}
 .drawer.on{transform:none}
 .drawer header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}
-.drawer pre{flex:1;overflow:auto;margin:0;padding:18px 20px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;background:var(--bg)}
+.drawer pre{font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
 .drawer footer{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;color:var(--dim);font-size:13px}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:15;display:none}.scrim.on{display:block}
 /* reports */
@@ -121,6 +121,70 @@ input:focus{border-color:var(--acc)}
 @media(max-width:900px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:10px}.side-foot,.brand small{display:none}.brand{padding:4px 8px}
   nav{display:flex;gap:4px;flex-wrap:wrap}nav button{width:auto;padding:8px 12px}.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.rep{grid-template-columns:1fr}main{padding:18px 16px 40px}.g2{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* pretty results */
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:3px}
+.seg button{border:0;background:none;padding:6px 14px;border-radius:8px;font-weight:600;font-size:13px;color:var(--dim)}
+.seg button.on{background:var(--acc);color:#0b0e17}
+.dbody{flex:1;overflow:auto;background:var(--bg)}
+.dbody pre{margin:0;padding:18px 20px;min-height:100%}
+.pretty{padding:18px 18px 30px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}
+.pretty>*{min-width:0}
+.rsec{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.rsec h5{font-size:12.5px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.rsec h5 span{text-transform:none;letter-spacing:0;font-weight:400}
+.kvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.kvi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 13px}
+.kvi small{display:block;color:var(--dim);font-size:12px}.kvi b{font-size:15.5px;font-weight:600;word-break:break-word}.kvi em{font-style:normal;color:var(--dim);font-size:12.5px;display:block}
+.chipx{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font-weight:700;font-size:13px}
+.chipx.ok{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}.chipx.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.chipx.bad{background:color-mix(in srgb,var(--bad) 20%,transparent);color:var(--bad)}.chipx.mute{background:var(--panel2);color:var(--dim)}
+.rnote{display:flex;gap:10px;padding:10px 13px;border-radius:12px;font-size:14px;margin-top:8px;border:1px solid var(--line);background:var(--panel2)}
+.rnote:first-child{margin-top:0}.rnote i{font-style:normal;font-weight:800;flex:none}
+.rnote.ok{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}.rnote.ok i{color:var(--ok)}
+.rnote.warn{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}.rnote.warn i{color:var(--warn)}
+.rnote.bad{border-color:color-mix(in srgb,var(--bad) 50%,var(--line))}.rnote.bad i{color:var(--bad)}
+.rnote.info i{color:var(--acc)}
+.rtext{color:var(--dim);font-size:14px;margin-top:8px}
+.rtable{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px;display:block;overflow-x:auto}
+.rtable th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--dim);padding:7px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rtable td{padding:9px 12px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);white-space:nowrap}
+.rtable tr:last-child td{border:0}.rtable td.n{text-align:right;font-variant-numeric:tabular-nums}
+.rbar{margin-top:10px}.rbar .l{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px}.rbar .l span:first-child{color:var(--dim)}
+.rbar .t{height:9px;border-radius:9px;background:var(--line);overflow:hidden}.rbar .t i{display:block;height:100%;border-radius:9px;transition:width .6s}
+.rspark{margin-top:10px;font-size:13.5px;display:flex;gap:12px;align-items:center}.rspark span:first-child{color:var(--dim);min-width:110px}
+.rspark code{color:var(--acc);font-size:20px;letter-spacing:1px;overflow:hidden}
+.rhero{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.rhero.ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}.rhero.warn{border-color:color-mix(in srgb,var(--warn) 50%,var(--line))}.rhero.bad{border-color:color-mix(in srgb,var(--bad) 55%,var(--line))}
+.rhero.solo{grid-template-columns:1fr}
+.rhero .gr{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:44px;font-weight:800;color:#0b0e17}
+.rhero h4{font-size:20px;margin-bottom:4px}.rhero p{color:var(--dim);font-size:14px;margin-bottom:10px}
+.rtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.bigt{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.bigt small{color:var(--dim);font-size:12px;display:block}.bigt b{font-size:30px;letter-spacing:-1px;line-height:1.15}.bigt u{text-decoration:none;color:var(--dim);font-size:13px;margin-left:4px}
+/* assistant */
+.chat{display:flex;flex-direction:column;height:calc(100vh - 190px);min-height:420px;padding:0;overflow:hidden}
+#msgs{flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:min(720px,88%);padding:12px 16px;border-radius:18px;line-height:1.55;font-size:15px;word-wrap:break-word}
+.msg p{margin:0 0 8px}.msg p:last-child{margin:0}.msg ul{margin:4px 0 8px 20px}.msg li{margin:2px 0}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-bottom-right-radius:5px}
+.msg.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg.err{border-color:var(--bad);color:var(--bad)}
+.msg code{background:color-mix(in srgb,var(--acc) 15%,transparent);padding:1px 6px;border-radius:6px;font:13px ui-monospace,Consolas,monospace}
+.msg pre.cb{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow:auto;font:13px ui-monospace,Consolas,monospace;margin:6px 0;white-space:pre}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--dim);animation:bl 1.1s infinite}.dots span:nth-child(2){animation-delay:.18s}.dots span:nth-child(3){animation-delay:.36s}
+@keyframes bl{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1.1)}}
+.cwelcome{margin:auto;text-align:center;max-width:520px;color:var(--dim)}
+.cwelcome .logo{margin:0 auto 14px;width:58px;height:58px;border-radius:17px}.cwelcome h2{color:var(--txt);margin-bottom:6px}
+.sugg{display:flex;gap:8px;flex-wrap:wrap;padding:0 22px 10px}
+.sugg button{border:1px solid var(--line);background:var(--panel2);border-radius:99px;padding:7px 14px;font-size:13.5px;color:var(--txt)}.sugg button:hover{border-color:var(--acc)}
+#cform{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--line);align-items:flex-end;background:var(--panel)}
+#cin{flex:1;resize:none;max-height:140px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:11px 14px;font:inherit;outline:none}
+#cin:focus{border-color:var(--acc)}
+.setup{margin:auto;max-width:560px;padding:26px;text-align:left}
+.setup ol{margin:12px 0 16px 20px;color:var(--dim)}.setup li{margin:6px 0}.setup a{color:var(--acc)}
+.setup .row{display:flex;gap:10px}.setup input{flex:1;min-width:0}
+.note{font-size:12.5px;color:var(--dim);margin-top:12px}
+select{background:var(--panel);border:1px solid var(--line);color:var(--txt);padding:9px 12px;border-radius:11px;font:inherit;max-width:260px}
 </style>
 </head>
 <body>
@@ -131,6 +195,7 @@ input:focus{border-color:var(--acc)}
   <nav id="nav">
     <button data-p="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Overview</button>
     <button data-p="diagnosis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Diagnosis</button>
+    <button data-p="assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Assistant</button>
     <button data-p="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Tools</button>
     <button data-p="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>Reports</button>
   </nav>
@@ -157,7 +222,7 @@ input:focus{border-color:var(--acc)}
         <div class="tile"><small>Upload</small><b id="t-tx">–</b></div>
       </div>
       <div class="actions"><button class="btn pri" onclick="go('diagnosis');runDoctor()">Run diagnosis</button>
-        <button class="btn" onclick="quick('--speed')">Speed test</button><button class="btn" onclick="quick('--report')">Save a report</button></div>
+        <button class="btn" onclick="quick('--speed')">Speed test</button><button class="btn" onclick="quick('--report')">Save a report</button><button class="btn" onclick="go('assistant')">Ask Guard</button></div>
     </div>
   </div>
   <div class="grid g2">
@@ -186,6 +251,26 @@ input:focus{border-color:var(--acc)}
   <div class="tools" id="tools"></div>
 </section>
 
+<!-- ASSISTANT -->
+<section class="page" id="p-assistant">
+  <div class="top"><div><h1>Assistant</h1><div class="sub">Chat with Guard in plain words. It sees your live connection numbers.</div></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><select id="model" title="Model" onchange="try{localStorage.wgpModel=this.value}catch{}"></select>
+      <button class="btn" onclick="newChat()">New chat</button><button class="btn" id="keybtn" onclick="showSetup(true)">API key</button></div></div>
+  <div class="card chat">
+    <div class="setup" id="setup" style="display:none">
+      <h2 style="margin-bottom:6px">Connect the assistant</h2>
+      <p style="color:var(--dim)">Guard uses Groq, which answers in about a second. You need a free API key:</p>
+      <ol><li>Open <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com/keys</a> and sign in.</li><li>Press <b>Create API key</b> and copy it (it starts with <code>gsk_</code>).</li><li>Paste it here:</li></ol>
+      <div class="row"><input type="text" id="keyin" placeholder="gsk_…" autocomplete="off" spellcheck="false" style="min-width:0"><button class="btn pri" id="keysave" onclick="saveKey()">Connect</button></div>
+      <p class="note">The key is saved only on this computer (<code>~/.config/wifiguard</code>, readable by you only) and sent only to Groq. Guard is told your speed, latency, loss and diagnosis, but never your IP address, Wi-Fi name or device names.</p>
+      <p class="note" id="keyforget" style="display:none"><a href="#" onclick="forgetKey();return false" style="color:var(--bad)">Remove the saved key</a> · <a href="#" onclick="showSetup(false);return false" style="color:var(--acc)">Back to chat</a></p>
+    </div>
+    <div id="msgs"></div>
+    <div class="sugg" id="sugg"></div>
+    <form id="cform" onsubmit="event.preventDefault();sendChat()"><textarea id="cin" rows="1" placeholder="Ask anything…  (Enter to send, Shift+Enter for a new line)"></textarea><button class="btn pri" id="csend" type="submit">Send</button></form>
+  </div>
+</section>
+
 <!-- REPORTS -->
 <section class="page" id="p-reports">
   <div class="top"><div><h1>Reports</h1><div class="sub">Every report is a timestamped TXT file</div></div>
@@ -198,8 +283,8 @@ input:focus{border-color:var(--acc)}
 <div class="scrim" id="scrim" onclick="closeDrawer()"></div>
 <div class="drawer" id="drawer">
   <header><div><b id="d-title">Running…</b><div class="sub" id="d-cmd" style="font-family:ui-monospace,Consolas,monospace;font-size:12.5px"></div></div>
-    <button class="btn" onclick="closeDrawer()">Close</button></header>
-  <pre id="d-out"></pre>
+    <div style="display:flex;gap:10px;align-items:center"><div class="seg" id="seg"><button data-v="pretty">Pretty</button><button data-v="terminal">Terminal</button></div><button class="btn" onclick="closeDrawer()">Close</button></div></header>
+  <div class="dbody" id="dbody"><div class="pretty" id="d-pretty"></div><pre id="d-out" style="display:none"></pre></div>
   <footer><span id="d-stat"></span><span style="flex:1"></span><button class="btn" id="d-stop" onclick="stopJob()">Stop</button><button class="btn" onclick="copyOut()">Copy output</button></footer>
 </div>
 <div class="toast" id="toast"></div>
@@ -223,7 +308,8 @@ const copy = t => navigator.clipboard?.writeText(t).then(() => toast('Copied: ' 
 /* ---------- navigation ---------- */
 function go(p) { $$('.page').forEach(e => e.classList.toggle('on', e.id === 'p-' + p)); $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   if (p === 'reports') loadReports(); if (p === 'tools') drawTools();
-  if (p === 'diagnosis' && !go.ran) { go.ran = 1; runDoctor(); } location.hash = p; }
+  if (p === 'diagnosis' && !go.ran) { go.ran = 1; runDoctor(); }
+  if (p === 'assistant') chatInit(); location.hash = p; }
 $$('#nav button').forEach(b => b.onclick = () => go(b.dataset.p));
 addEventListener('keydown', e => { if (e.key === '/' && !/INPUT/.test(document.activeElement.tagName)) { e.preventDefault(); go('tools'); $('#q').focus(); } if (e.key === 'Escape') closeDrawer(); });
 $('#theme').onclick = e => { e.preventDefault(); const r = document.documentElement; const dark = matchMedia('(prefers-color-scheme:dark)').matches;
@@ -330,10 +416,10 @@ async function runDoctor() {
       (s.fix ? `<div class="fix">💡 ${esc(s.fix)}${/^(sudo|nmcli|ip )/.test(s.fix) || /: *sudo /.test(s.fix) ? ` <button class="btn" style="padding:3px 10px;margin-left:8px" onclick="copy(${esc(JSON.stringify(s.fix.replace(/^.*?: *(sudo)/, '$1')))})">Copy</button>` : ''}</div>` : '');
     box.appendChild(e); setTimeout(() => e.classList.add('show'), 90 * i + 50); });
   if (d.verdict === 'ok') setVerdict('ok', '✓', 'Everything is working', 'All 7 layers passed — nothing to fix. Last checked ' + d.time + '.');
-  else if (d.verdict === 'warn') setVerdict('warn', '!', 'Working, with notes', (d.warnings[0]?.fix || 'Review the warnings below.') + ' · ' + d.time);
-  else setVerdict('fail', '✕', 'Problem found at step ' + d.root.n + ': ' + d.root.name, d.root.detail + '. Suggested fix: ' + d.root.fix);
+  else if (d.verdict === 'warn') setVerdict('warn', '!', 'Working, with notes', (d.warnings[0]?.fix || 'Review the warnings below.') + ' · ' + d.time, 'My network diagnosis shows warnings: ' + d.warnings.map(w => w.name + ' - ' + w.detail).join('; ') + '. Is this a problem and what should I do?');
+  else setVerdict('fail', '✕', 'Problem found at step ' + d.root.n + ': ' + d.root.name, d.root.detail + '. Suggested fix: ' + d.root.fix, 'My network diagnosis failed at step ' + d.root.n + ' (' + d.root.name + '): ' + d.root.detail + '. Explain what this means and how to fix it step by step.');
 }
-function setVerdict(k, ic, h, p) { const v = $('#verdict'); v.className = 'verdict v-' + k; v.innerHTML = `<div class="big">${ic}</div><div><h2>${esc(h)}</h2><p>${esc(p)}</p></div>`; }
+function setVerdict(k, ic, h, p, ask) { const v = $('#verdict'); v.className = 'verdict v-' + k; v.innerHTML = `<div class="big">${ic}</div><div><h2>${esc(h)}</h2><p>${esc(p)}</p>` + (ask ? `<button class="btn" style="margin-top:10px" onclick="askGuard(${esc(JSON.stringify(ask))})">Ask Guard what to do</button>` : '') + '</div>'; }
 
 /* ---------- tools ---------- */
 let CATSEL = 'all';
@@ -354,24 +440,120 @@ function drawTools() {
   }).join('') : '<div class="empty">No tool matches your search.</div>';
 }
 $('#q').oninput = drawTools;
-let JOB = null;
+let JOB = null, JOBTXT = '', JOBARGS = '', JOBDONE = false, VIEW = 'pretty';
+try { VIEW = localStorage.wgpView === 'terminal' ? 'terminal' : 'pretty'; } catch {}
 function openDrawer() { $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); }
 function closeDrawer() { $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); }
 async function runTool(id, param) {
   const t = CAT.find(x => x.id === id); if (param === undefined) param = $('#par-' + id)?.value || '';
   const r = await post('api/run', {id, param}); if (r.error) return toast(r.error);
-  JOB = r.job; $('#d-title').textContent = t.title; $('#d-cmd').textContent = '$ wifiguard ' + t.args + (param ? ' ' + param : ''); $('#d-out').textContent = ''; openDrawer(); pollJob();
+  JOB = r.job; JOBTXT = ''; JOBARGS = t.args; JOBDONE = false;
+  $('#d-title').textContent = t.title; $('#d-cmd').textContent = '$ wifiguard ' + t.args + (param ? ' ' + param : ''); openDrawer(); showResult(); pollJob();
+}
+function setView(v) { VIEW = v; try { localStorage.wgpView = v; } catch {} showResult(); }
+$$('#seg button').forEach(b => b.onclick = () => setView(b.dataset.v));
+function showResult() {
+  $$('#seg button').forEach(b => b.classList.toggle('on', b.dataset.v === VIEW));
+  const body = $('#dbody'), at = body.scrollTop + body.clientHeight >= body.scrollHeight - 40;
+  if (VIEW === 'pretty') { $('#d-pretty').style.display = ''; $('#d-out').style.display = 'none'; $('#d-pretty').innerHTML = JOBTXT.trim() ? renderPretty(JOBTXT, JOBARGS) : '<div class="empty"><span class="spin"></span><br><br>Working on it…</div>'; }
+  else { $('#d-pretty').style.display = 'none'; $('#d-out').style.display = ''; $('#d-out').textContent = JOBTXT || '…'; }
+  if (at && !JOBDONE) body.scrollTop = body.scrollHeight;
 }
 async function pollJob() {
   if (!JOB) return; const id = JOB; let j; try { j = await api('api/job?id=' + id); } catch { return; }
-  if (id !== JOB) return; const o = $('#d-out'), at = o.scrollTop + o.clientHeight >= o.scrollHeight - 30; o.textContent = j.out || '…';
-  if (at) o.scrollTop = o.scrollHeight; $('#d-stop').style.display = j.done ? 'none' : '';
+  if (id !== JOB) return; JOBTXT = j.out; JOBDONE = j.done; showResult(); $('#d-stop').style.display = j.done ? 'none' : '';
   $('#d-stat').innerHTML = j.done ? (j.rc === 0 ? '<b style="color:var(--ok)">✓ Finished</b>' : '<b style="color:var(--warn)">Finished with code ' + j.rc + '</b>') + ' in ' + j.secs + 's' : '<span class="spin"></span> running · ' + j.secs + 's';
   if (!j.done) setTimeout(pollJob, 500); else if (/report/i.test(j.title)) loadReports();
 }
 const stopJob = () => JOB && post('api/stop', {job: JOB});
-const copyOut = () => copy($('#d-out').textContent);
+const copyOut = () => copy(JOBTXT);
 async function quick(args) { if (!CAT.length) await loadCat(); const t = CAT.find(x => x.args === args); if (t) runTool(t.id, ''); }
+
+/* ---------- pretty results: any tool output -> cards, tables, bars ---------- */
+const SYM = {'✔':'ok','✓':'ok','⚠':'warn','✘':'bad','✕':'bad','➜':'info'};
+const NUMCELL = /^[~<>+-]?\d[\d.,:/]*\s*[A-Za-z%/]*$/;
+const isNum = c => NUMCELL.test(c.trim());
+const isPlainNum = c => /^[~<>+-]?\d+([.,]\d+)?\s*[A-Za-z%/]*$/.test(c.trim());
+function chipOf(v) {
+  const m = String(v).match(/^([●◐○✔✓⚠✘✕▲▼◌])\s*(.*)$/); if (!m) return null;
+  let c = {'●':'ok','✔':'ok','✓':'ok','▲':'ok','◐':'warn','⚠':'warn','○':'bad','✘':'bad','✕':'bad','▼':'bad','◌':'mute'}[m[1]];
+  if (m[1] === '●' && /DISCONNECT|DOWN|OFFLINE|FAIL/i.test(m[2])) c = 'bad';
+  return `<span class="chipx ${c}">${esc(m[1] + ' ' + m[2])}</span>`;
+}
+const cell = v => { const m = String(v).match(/^[█░]{4,}\s*(\d{1,3})\s*%/);
+  return m ? `<span style="display:inline-block;width:90px;height:8px;border-radius:8px;background:var(--line);vertical-align:middle;overflow:hidden"><i style="display:block;height:100%;width:${m[1]}%;background:var(--acc)"></i></span> ${m[1]}%` : chipOf(v) || esc(v); };
+function parseOut(text) {
+  const lines = text.replace(/\r/g, '').split('\n'), secs = []; let cur = {title: '', sub: '', items: []}; secs.push(cur); let tbl = null;
+  const flush = () => { if (tbl) { cur.items.push(tbl); tbl = null; } };
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim(); let m;
+    if ((m = t.match(/^━━\s*(.+?)\s*━━$/))) { flush(); const [a, ...r] = m[1].split(/\s+•\s+/); cur = {title: a, sub: r.join(' • '), items: []}; secs.push(cur); continue; }
+    if (!t || t === '^C') { flush(); continue; }
+    if ((m = t.match(/^([✔✓⚠✘✕➜])\s+(.*)$/))) { flush(); cur.items.push({k: 'note', cls: SYM[m[1]], sym: m[1], text: m[2]}); continue; }
+    if (tbl) { if (t.split(/\s{2,}/).length >= 2) { tbl.rows.push(t.split(/\s{2,}/)); continue; } flush(); }
+    if ((m = t.match(/^(.*?)\s*([█░]{6,})\s*(\d{1,3})\s*%\s*(.*)$/))) { flush(); cur.items.push({k: 'bar', label: m[1].trim(), pct: +m[3], rest: m[4].trim()}); continue; }
+    if ((m = t.match(/^(.*?)\s*([▁▂▃▄▅▆▇█]{5,})\s*(.*)$/))) { flush(); cur.items.push({k: 'spark', label: m[1].trim(), spark: m[2], rest: m[3]}); continue; }
+    const parts = t.split(/\s{2,}/);
+    if (parts.length >= 3 && !parts.some(isNum) && !/^\[\d+\/\d+\]/.test(t)) {          // a header row: no number cells, next line has numbers
+      const nxt = (lines[i + 1] || '').trim(), nx = nxt.split(/\s{2,}/);
+      if (nx.length >= parts.length - 1 && nx.filter(isNum).length >= 2 && !/[█░▁▂▃▄▅▆▇]{4,}/.test(nxt)) { tbl = {k: 'table', head: parts, rows: []}; continue; } }
+    if ((m = t.match(/^\[(\d+)\/(\d+)\]\s+(.*?)\s{2,}(✔ PASS|⚠ WARN|✘ FAIL)\s*(.*)$/))) { cur.items.push({k: 'step', n: m[1], name: m[3], res: m[4].split(' ')[1], detail: m[5]}); continue; }
+    if (parts.length >= 2 && parts[0].length <= 34) { cur.items.push({k: 'kv', label: parts[0].replace(/:$/, ''), value: parts[1], extra: parts.slice(2).join('  ')}); continue; }
+    if ((m = t.match(/^([A-Za-z][\w ./()-]{1,28}):\s+(\S.*)$/))) { cur.items.push({k: 'kv', label: m[1], value: m[2], extra: ''}); continue; }
+    cur.items.push({k: 'text', text: t});
+  }
+  flush(); return secs;
+}
+const colG = g => /^A/.test(g) ? 'var(--ok)' : /^B/.test(g) ? 'var(--ok)' : /^C/.test(g) ? 'var(--warn)' : 'var(--bad)';
+const numOf = v => { const m = String(v || '').match(/^[~<>]?\s*([\d.]+)\s*([^\s(][^(]*)?/); return m ? [m[1], (m[2] || '').trim()] : [v || '–', '']; };
+function heroFor(args, secs) {
+  const kv = {}; secs.forEach(s => s.items.forEach(i => { if (i.k === 'kv') kv[i.label.toLowerCase()] = i; if (i.k === 'bar') kv['bar:' + i.label.toLowerCase()] = i; }));
+  const used = new Set(), use = (...ks) => ks.map(k => { if (kv[k]) used.add(kv[k]); return kv[k]; });
+  const tile = (l, it, big) => { if (!it) return ''; const [n, u] = numOf(it.value); return `<div class="${big ? 'bigt' : 'tile'}"><small>${l}</small><b>${esc(n)}</b>${u ? `<u>${esc(u)}</u>` : ''}</div>`; };
+  if ((args === '--check' || args === '--quick') && kv.status) {
+    const [st, q] = use('status', 'bar:quality score'), [la, ji, lo] = use('latency', 'jitter', 'packet loss'); const grade = q ? q.rest.replace(/Grade\s*/i, '') : '';
+    const c = chipOf(st.value), k = /DISCONN|OFFLINE/i.test(st.value) ? 'bad' : /LIMITED/i.test(st.value) ? 'warn' : 'ok';
+    return {used, html: `<div class="rhero ${k}"><div class="gr" style="background:${colG(grade || 'F')}">${esc(grade || '?')}</div><div><h4>${k === 'ok' ? 'You are connected' : k === 'warn' ? 'Connected, but limited' : 'No connection'} ${c || ''}</h4><p>${q ? 'Quality score ' + q.pct + ' out of 100' : ''}</p><div class="rtiles">${tile('Latency', la)}${tile('Jitter', ji)}${tile('Packet loss', lo)}</div></div></div>`};
+  }
+  if (args === '--speed' && (kv.download || kv.upload)) {
+    const [d, u, p, r] = use('download', 'upload', 'ping', 'rating');
+    return {used, html: `<div class="rtiles" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${tile('Download', d, 1)}${tile('Upload', u, 1)}${tile('Ping', p, 1)}</div>${r ? `<div class="rnote info"><i>★</i><span>Your connection is rated <b>${esc(r.value)}</b> for downloads.</span></div>` : ''}`};
+  }
+  if ((args === '--bufferbloat' || args === '--bloat') && kv.grade) {
+    const [g] = use('grade'); const gg = g.value.trim();
+    return {used, html: `<div class="rhero ${/^[AB]/.test(gg) ? 'ok' : /^C/.test(gg) ? 'warn' : 'bad'}"><div class="gr" style="background:${colG(gg)}">${esc(gg[0] || '?')}</div><div><h4>Bufferbloat grade ${esc(gg)}</h4><p>${esc(g.extra)} - how much your internet slows down while the line is busy.</p></div></div>`};
+  }
+  if (args === '--doctor') {
+    const ok = secs.some(s => s.items.some(i => i.k === 'text' && /All layers healthy/.test(i.text))), d = use('diagnosis', 'suggested fix');
+    if (ok) return {used, html: `<div class="rhero ok solo"><div><h4>Everything is working</h4><p>All 7 layers passed. Nothing to fix.</p></div></div>`};
+    if (d[0]) return {used, html: `<div class="rhero bad solo"><div><h4>${esc(d[0].value)}</h4><p>${d[1] ? 'Suggested fix: ' + esc(d[1].value) : ''}</p></div></div>`};
+  }
+  return null;
+}
+function renderItems(items, used) {
+  let h = '', run = [];
+  const flushKv = () => { if (run.length) { h += '<div class="kvg">' + run.map(i => `<div class="kvi"><small>${esc(i.label)}</small><b>${cell(i.value)}</b>${i.extra ? `<em>${esc(i.extra)}</em>` : ''}</div>`).join('') + '</div>'; run = []; } };
+  for (const i of items) {
+    if (used.has(i)) continue;
+    if (i.k === 'kv') { run.push(i); continue; } flushKv();
+    if (i.k === 'note') h += `<div class="rnote ${i.cls}"><i>${i.sym}</i><span>${esc(i.text)}</span></div>`;
+    else if (i.k === 'bar') { const c = i.pct >= 80 ? 'var(--ok)' : i.pct >= 50 ? 'var(--warn)' : 'var(--bad)'; h += `<div class="rbar"><div class="l"><span>${esc(i.label)}</span><span>${i.pct}% ${esc(i.rest)}</span></div><div class="t"><i style="width:${i.pct}%;background:${c}"></i></div></div>`; }
+    else if (i.k === 'spark') h += `<div class="rspark"><span>${esc(i.label)}</span><code>${esc(i.spark)}</code><span style="min-width:0">${esc(i.rest)}</span></div>`;
+    else if (i.k === 'step') h += `<div class="rnote ${i.res === 'PASS' ? 'ok' : i.res === 'WARN' ? 'warn' : 'bad'}"><i>${i.res === 'PASS' ? '✔' : i.res === 'WARN' ? '⚠' : '✘'}</i><span><b>${i.n}. ${esc(i.name)}</b> - ${esc(i.detail)}</span></div>`;
+    else if (i.k === 'table') h += `<table class="rtable"><thead><tr>${i.head.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${i.rows.map(r => `<tr>${i.head.map((_, k) => `<td class="${isPlainNum(r[k] || '') ? 'n' : ''}">${cell(r[k] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    else if (i.k === 'text') h += `<div class="rtext">${esc(i.text)}</div>`;
+  }
+  flushKv(); return h;
+}
+function renderPretty(text, args) {
+  const secs = parseOut(text), hero = heroFor(args, secs), used = hero ? hero.used : new Set();
+  let h = hero ? hero.html : '';
+  for (const s of secs) {
+    const body = renderItems(s.items, used); if (!body) continue;
+    h += `<div class="rsec">${s.title ? `<h5>${esc(s.title)}<span>${esc(s.sub)}</span></h5>` : ''}${body}</div>`;
+  }
+  return h || '<div class="empty">No output.</div>';
+}
 
 /* ---------- reports ---------- */
 async function loadReports() {
@@ -380,8 +562,77 @@ async function loadReports() {
   $$('.ritem').forEach(b => b.onclick = async () => { $$('.ritem').forEach(x => x.classList.toggle('on', x === b)); const d = await api('api/reports?name=' + encodeURIComponent(b.dataset.n)); $('#rview').textContent = d.text || d.error; });
 }
 
+/* ---------- assistant (Groq) ---------- */
+let CHAT = [], CHATBUSY = false, CHATABORT = null, CHATCFG = null;
+try { CHAT = JSON.parse(sessionStorage.wgpChat || '[]'); } catch {}
+const saveChat = () => { try { sessionStorage.wgpChat = JSON.stringify(CHAT.slice(-40)); } catch {} };
+function md(t) {
+  return String(t).split(/```/).map((seg, k) => {
+    if (k % 2) return '<pre class="cb">' + esc(seg.replace(/^[\w-]*\n/, '')) + '</pre>';
+    const inl = x => esc(x).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+    return seg.split(/\n{2,}/).map(par => { const ls = par.split('\n').filter(l => l.trim()); if (!ls.length) return '';
+      if (ls.every(l => /^\s*(?:[-*•]|\d+[.)])\s+/.test(l))) return '<ul>' + ls.map(l => '<li>' + inl(l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '')) + '</li>').join('') + '</ul>';
+      return '<p>' + ls.map(inl).join('<br>') + '</p>'; }).join('');
+  }).join('');
+}
+async function chatInit() { if (!CHATCFG) { await refreshChat(); } drawChat(); }
+async function refreshChat() {
+  try { CHATCFG = await api('api/chat/status'); } catch { CHATCFG = {configured: false, models: []}; }
+  const sel = $('#model'), ms = CHATCFG.models || [];
+  sel.innerHTML = ms.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+  let want = ''; try { want = localStorage.wgpModel || ''; } catch {}
+  if (!ms.includes(want)) want = [/llama-3\.1-8b-instant/, /instant/, /gpt-oss-20b/, /8b/, /llama-3\.3-70b/].map(r => ms.find(m => r.test(m))).find(Boolean) || ms[0] || '';
+  sel.value = want; sel.style.display = ms.length ? '' : 'none'; $('#keybtn').style.display = CHATCFG.configured ? '' : 'none';
+}
+function showSetup(on) { $('#setup').style.display = on ? '' : 'none'; $('#msgs').style.display = $('#sugg').style.display = $('#cform').style.display = on ? 'none' : ''; $('#keyforget').style.display = CHATCFG?.configured ? '' : 'none'; if (on) $('#keyin').focus(); }
+async function saveKey() {
+  const b = $('#keysave'); b.disabled = true; b.textContent = 'Checking…';
+  const r = await post('api/chat/key', {key: $('#keyin').value}); b.disabled = false; b.textContent = 'Connect';
+  if (r.error) return toast(r.error); $('#keyin').value = ''; toast('Connected to Groq ✓'); await refreshChat(); drawChat();
+}
+async function forgetKey() { await post('api/chat/forget', {}); CHATCFG = null; await refreshChat(); drawChat(); toast('Key removed'); }
+function newChat() { if (CHATABORT) CHATABORT.abort(); CHAT = []; saveChat(); drawChat(); }
+const SUGG = ['Is my connection good right now?', 'Why does my internet feel slow?', 'How can I improve my Wi-Fi signal?', 'What do jitter and packet loss mean?', 'Explain my latest diagnosis'];
+function bubble(m, busy) {
+  if (m.role === 'user') return `<div class="msg user">${esc(m.content).replace(/\n/g, '<br>')}</div>`;
+  if (m.err) return `<div class="msg bot err">${esc(m.err)}</div>`;
+  return `<div class="msg bot">${m.content ? md(m.content) : '<span class="dots"><span></span><span></span><span></span></span>'}</div>`;
+}
+function drawChat() {
+  if (!CHATCFG) return;
+  if (!CHATCFG.configured) { showSetup(true); return; } showSetup(false);
+  const box = $('#msgs');
+  box.innerHTML = CHAT.length ? CHAT.map((m, i) => bubble(m)).join('') : `<div class="cwelcome"><div class="logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1" fill="#fff"/></svg></div><h2>Hi, I'm Guard</h2><p>Ask me anything about your internet, Wi-Fi or router, or just chat. I can see your live connection numbers.</p></div>`;
+  $('#sugg').innerHTML = CHAT.length ? '' : SUGG.map(s => `<button type="button" onclick="sendChat(${esc(JSON.stringify(s))})">${esc(s)}</button>`).join('');
+  box.scrollTop = box.scrollHeight; setSend();
+}
+function setSend() { const b = $('#csend'); b.textContent = CHATBUSY ? 'Stop' : 'Send'; b.onclick = CHATBUSY ? e => { e.preventDefault(); CHATABORT?.abort(); } : null; }
+function paintLast() { const box = $('#msgs'), el = box.lastElementChild; if (el) { el.outerHTML = bubble(CHAT[CHAT.length - 1]); } box.scrollTop = box.scrollHeight; }
+const autosize = () => { const t = $('#cin'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 140) + 'px'; };
+$('#cin').addEventListener('input', autosize);
+$('#cin').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } });
+async function sendChat(text) {
+  text = (typeof text === 'string' ? text : $('#cin').value).trim(); if (!text || CHATBUSY) return;
+  if (!CHATCFG?.configured) { showSetup(true); return toast('Add your Groq key first'); }
+  $('#cin').value = ''; autosize();
+  const history = CHAT.filter(m => !m.err && m.content).map(m => ({role: m.role, content: m.content})).concat({role: 'user', content: text});
+  CHAT.push({role: 'user', content: text}); const bot = {role: 'assistant', content: ''}; CHAT.push(bot);
+  CHATBUSY = true; CHATABORT = new AbortController(); drawChat();
+  try {
+    const r = await fetch(BASE + 'api/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: CHATABORT.signal, body: JSON.stringify({model: $('#model').value, messages: history})});
+    if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.error || 'Something went wrong. Please try again.'); }
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+    for (;;) { const {value, done} = await rd.read(); if (done) break; buf += dec.decode(value, {stream: true}); let i;
+      while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); if (!line.trim()) continue; const m = JSON.parse(line);
+        if (m.error) throw new Error(m.error); if (m.t) { bot.content += m.t; paintLast(); } } }
+  } catch (e) { if (e.name !== 'AbortError') { bot.err = e.message || 'Connection lost.'; if (bot.content) { bot.err = null; } } }
+  CHATBUSY = false; CHATABORT = null; if (!bot.content && !bot.err) CHAT.splice(CHAT.indexOf(bot), 1);
+  saveChat(); drawChat();
+}
+function askGuard(text) { go('assistant'); chatInit().then(() => { if (CHATCFG?.configured) sendChat(text); else { $('#cin').value = text; } }); }
+
 /* ---------- start ---------- */
-loadCat(); tick(); go(['overview','diagnosis','tools','reports'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview');
+loadCat(); tick(); go(['overview','diagnosis','assistant','tools','reports'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview');
 </script>
 </body>
 </html>

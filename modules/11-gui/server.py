@@ -12,8 +12,13 @@ token. Tools are run from a whitelist (the tool catalog), never from raw input.
   GET  /<token>/api/job?id=...   output so far of a started tool
   POST /<token>/api/stop         stop a running tool  {"job": "..."}
   GET  /<token>/api/reports      saved TXT reports (+ ?name=... for one)
+  GET  /<token>/api/chat/status  is a Groq key set? which models can be used?
+  POST /<token>/api/chat/key     check and save a Groq API key (never sent back)
+  POST /<token>/api/chat/forget  delete the saved key
+  POST /<token>/api/chat         talk to the assistant (streamed reply, NDJSON)
 """
 import json, os, re, shutil, signal, subprocess, sys, threading, time, uuid
+import urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
@@ -36,6 +41,20 @@ TERMINAL_ONLY = {"--ask", "--agent-key", "--radar", "--radar --demo", "--spectru
                  "--menu", "--dashboard", "--ai-diagnose", "--heatmap", "--qr"}
 # Same tool, but bounded so it ends by itself in a browser
 OVERRIDES = {"--bandwidth 30": ["--bandwidth", "8"], "--netwatch": ["--netwatch", "--for", "10"]}
+
+# ---- AI chat (Groq, OpenAI-compatible API) ---------------------------------
+GROQ_BASE = os.environ.get("WGP_GROQ_BASE") or "https://api.groq.com/openai/v1"   # override is for tests
+KEY_FILE = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "wifiguard", "agent.groq.key")
+UA = "WiFiGuardPro-GUI/1.0"          # generic client name (no personal details)
+MODELS = {"at": 0, "list": []}
+SYSTEM = """You are Guard, the friendly assistant inside WiFi Guard Pro, a network monitoring app.
+Talk like a helpful person: plain words, short answers (2-6 sentences) unless asked for detail, no headings or tables.
+You can chat about anything, but you are especially good at Wi-Fi, internet speed, routers and home networks.
+Below are LIVE measurements from the user's own computer. Use them when relevant, never invent numbers, and say
+so when something cannot be known from them (router settings, ISP outages). Private details (IP addresses,
+Wi-Fi name, device names) are intentionally not shown to you; do not ask for them.
+Point the user to the app when useful: the Diagnosis page checks the connection in 7 steps, the Tools page has a
+speed test, bufferbloat test, DNS race and Wi-Fi channel advisor."""
 
 lock = threading.Lock()
 S = {"lat": [], "ok": [], "rx": [], "tx": [], "score": [], "static": {}, "ifc": "", "gw": "",
@@ -199,6 +218,70 @@ def read_catalog():
 CATALOG = []
 
 
+def groq_key():
+    k = os.environ.get("GROQ_API_KEY", "").strip()
+    if k:
+        return k, "environment"
+    try:
+        with open(KEY_FILE) as f:
+            k = f.read().strip()
+        if k:
+            return k, "file"
+    except OSError:
+        pass
+    return "", ""
+
+
+def groq_request(path, key, body=None, timeout=60):
+    req = urllib.request.Request(GROQ_BASE + path, data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"Authorization": "Bearer " + key, "Content-Type": "application/json", "User-Agent": UA})
+    return urllib.request.urlopen(req, timeout=timeout)
+
+
+def groq_error(e):
+    """A friendly sentence for an HTTP or network error (never includes the key)."""
+    if isinstance(e, urllib.error.HTTPError):
+        try:
+            msg = json.loads(e.read().decode("utf-8", "replace")).get("error", {}).get("message", "")
+        except Exception:
+            msg = ""
+        if e.code in (401, 403):
+            return "Groq did not accept this API key. Check that you copied all of it."
+        if e.code == 429:
+            return "Groq says you are sending too many requests. Wait a few seconds and try again."
+        return f"Groq returned an error ({e.code}). {msg[:160]}".strip()
+    return "Could not reach Groq. Check your internet connection."
+
+
+def groq_models(key):
+    if MODELS["list"] and time.time() - MODELS["at"] < 600:
+        return MODELS["list"]
+    with groq_request("/models", key, timeout=15) as r:
+        data = json.load(r).get("data", [])
+    skip = re.compile(r"whisper|guard|tts|playai|orpheus|embed|distil-whisper|safeguard", re.I)
+    ids = sorted({m["id"] for m in data if m.get("active", True) and not skip.search(m["id"])})
+    MODELS["list"], MODELS["at"] = ids, time.time()
+    return ids
+
+
+def chat_context():
+    """Live numbers for the assistant. No IP addresses, Wi-Fi name, MAC or host name."""
+    s = state_json()
+    st = s.get("static", {})
+    fmt = lambda v, u="": "unknown" if v is None else f"{round(v, 1)}{u}"
+    lines = [f"Connection: {s['status']} (quality score {s['score']}/100, grade {s['grade']})",
+             f"Latency now {fmt(s['latency'], ' ms')}, average {fmt(s['avg'], ' ms')}, jitter {s['jitter']} ms, packet loss {s['loss']}%",
+             f"Speed now: download {round(s['rx_rate'] * 8 / 1e6, 2)} Mbit/s, upload {round(s['tx_rate'] * 8 / 1e6, 2)} Mbit/s",
+             f"Link type: {st.get('type') or 'unknown'}" + (f", Wi-Fi signal {st['signal']}%" if st.get("signal") else ""),
+             f"Outages recorded: {st.get('o_outages', '0')}, outage watcher {'on' if st.get('watch') == '1' else 'off'}"]
+    if st.get("q_used_human"):
+        lines.append("Data used this month: " + st["q_used_human"] + (f" of a {st['q_cap_gb']} GB cap" if st.get("q_cap_gb", "0") != "0" else " (no cap set)"))
+    d = S.get("doctor")
+    if d:
+        lines.append("Last diagnosis (" + d["time"] + "): " + "; ".join(f"{x['name']} {x['result']}" + (f" ({x['detail']})" if x["result"] != "PASS" else "") for x in d["steps"]))
+    return "\n".join(lines)
+
+
 def strip(text):
     text = ANSI.sub("", text)
     out = []
@@ -275,7 +358,9 @@ def doctor():
         verdict = "warn"
     else:
         verdict = "ok"
-    return {"steps": steps, "verdict": verdict, "root": fail, "warnings": warn, "time": time.strftime("%Y-%m-%d %H:%M:%S")}
+    res = {"steps": steps, "verdict": verdict, "root": fail, "warnings": warn, "time": time.strftime("%Y-%m-%d %H:%M:%S")}
+    S["doctor"] = res
+    return res
 
 
 # ----------------------------------------------------------------- http
@@ -311,6 +396,56 @@ class H(BaseHTTPRequestHandler):
             return None, None
         return u.path[len(prefix):] or "/", parse_qs(u.query)
 
+    def chat(self, body):
+        key, _ = groq_key()
+        if not key:
+            return self.send(400, {"error": "Add your Groq API key first."})
+        model = str(body.get("model") or "")
+        if not re.fullmatch(r"[A-Za-z0-9._/:-]{1,80}", model):
+            return self.send(400, {"error": "Choose a model first."})
+        msgs = []
+        for m in (body.get("messages") or [])[-20:]:
+            if isinstance(m, dict) and m.get("role") in ("user", "assistant") and isinstance(m.get("content"), str) and m["content"].strip():
+                msgs.append({"role": m["role"], "content": m["content"][:4000]})
+        if not msgs or msgs[-1]["role"] != "user":
+            return self.send(400, {"error": "Write a message first."})
+        payload = {"model": model, "stream": True, "temperature": 0.6, "max_tokens": 700,
+                   "messages": [{"role": "system", "content": SYSTEM + "\n\nLIVE MEASUREMENTS\n" + chat_context()}] + msgs}
+        try:
+            up = groq_request("/chat/completions", key, payload, timeout=60)
+        except Exception as e:
+            return self.send(502, {"error": groq_error(e)})
+        self.send_response(200)                       # streamed: one JSON object per line
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Accel-Buffering", "no")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True
+        try:
+            with up:
+                for raw in up:
+                    line = raw.decode("utf-8", "replace").strip()
+                    if not line.startswith("data:"):
+                        continue
+                    data = line[5:].strip()
+                    if data == "[DONE]":
+                        break
+                    try:
+                        tok = json.loads(data)["choices"][0]["delta"].get("content")
+                    except Exception:
+                        continue
+                    if tok:
+                        self.wfile.write((json.dumps({"t": tok}) + "\n").encode()); self.wfile.flush()
+            self.wfile.write(b'{"done":true}\n'); self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception as e:
+            try:
+                self.wfile.write((json.dumps({"error": groq_error(e)}) + "\n").encode()); self.wfile.flush()
+            except Exception:
+                pass
+
     def do_GET(self):
         path, q = self.route()
         if path is None:
@@ -337,6 +472,15 @@ class H(BaseHTTPRequestHandler):
                 return self.send(404, {"error": "unknown job"})
             return self.send(200, {"id": j["id"], "title": j["title"], "cmd": j["cmd"], "out": strip(j["out"]),
                                    "done": j["done"], "rc": j["rc"], "secs": round(time.time() - j["started"], 1)})
+        if path == "/api/chat/status":
+            key, src = groq_key()
+            out = {"configured": bool(key), "source": src, "models": []}
+            if key:
+                try:
+                    out["models"] = groq_models(key)
+                except Exception as e:
+                    out["error"] = groq_error(e)
+            return self.send(200, out)
         if path == "/api/reports":
             name = (q.get("name") or [""])[0]
             if name:
@@ -384,6 +528,30 @@ class H(BaseHTTPRequestHandler):
             if not job:
                 return self.send(400, {"error": err})
             return self.send(200, {"job": job["id"]})
+        if path == "/api/chat/key":
+            k = str(body.get("key") or "").strip()
+            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._~+=-]{19,}", k):
+                return self.send(400, {"error": "That does not look like an API key. Paste only the key (it starts with gsk_)."})
+            try:
+                MODELS["list"] = []
+                models = groq_models(k)
+            except Exception as e:
+                return self.send(400, {"error": groq_error(e)})
+            os.makedirs(os.path.dirname(KEY_FILE), exist_ok=True)
+            fd = os.open(KEY_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w") as f:
+                f.write(k + "\n")
+            os.chmod(KEY_FILE, 0o600)
+            return self.send(200, {"ok": True, "models": models})
+        if path == "/api/chat/forget":
+            try:
+                os.remove(KEY_FILE)
+            except OSError:
+                pass
+            MODELS["list"] = []
+            return self.send(200, {"ok": True})
+        if path == "/api/chat":
+            return self.chat(body)
         if path == "/api/stop":
             j = JOBS.get(str(body.get("job")))
             if j:
