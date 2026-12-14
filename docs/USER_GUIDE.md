@@ -18,6 +18,12 @@
 The top bar always shows: interface, IP, online/offline status, latency and time.
 Navigate with ↑ ↓, Enter to select, Esc / Tab+Enter on *Back* to go back.
 
+## G · Graphical interface (`wifiguard --gui`)
+Opens in your web browser, no terminal needed. Pages: **Overview** (live score and charts), **Diagnosis**
+(7-step check with fixes, runs automatically), **Tools** (every feature, one click, live output) and **Reports**.
+Press `/` to search tools, **Switch light / dark** at the bottom left. Stop it with `wifiguard --gui stop`.
+It listens on this computer only, behind a secret link that changes at every start.
+
 ## 0 · Command Center (`wifiguard --ui`)
 A full-screen live control room. The **Overview** page shows the connection pulse, quality score,
 traffic and latency graphs, network and health cards. The other 7 categories list every tool;

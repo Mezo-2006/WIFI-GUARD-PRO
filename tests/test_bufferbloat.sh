@@ -54,3 +54,4 @@ BLOAT_DOWN="0 0 0 0"; BLOAT_DOWN_MBPS=0.00
 assert_eq "worst_median: 0 replies but load failed -> not graded" "" "$(bloat_worst_median)"
 assert_true "row: 0 replies under load says no replies" "bloat_row download '0 0 0 0' 10 50.00 20 | grep -q 'no replies'"
 assert_true "row: shows replies/sent" "bloat_row download '15 40.0 50.0 60.0' 10 50.00 5 | grep -q '15/20'"
+assert_eq "parse_rtts: duplicate replies are skipped" "12.4" "$(printf "64 bytes from x: icmp_seq=1 ttl=60 time=12.4 ms\n64 bytes from x: icmp_seq=1 ttl=60 time=13.0 ms (DUP!)\n" | parse_rtts)"

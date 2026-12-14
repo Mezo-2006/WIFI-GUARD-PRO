@@ -233,9 +233,41 @@ labs|--dns-race|DNS race|Races public DNS resolvers and crowns the fastest for y
 labs|--web start|Phone dashboard: start|Serves a live status page on your LAN; scan the QR code with your phone.|10-webdash/webdash.sh
 labs|--web status|Phone dashboard: status|Shows the phone dashboard URL and whether it runs.|10-webdash/webdash.sh
 labs|--web stop|Phone dashboard: stop|Stops the phone dashboard server.|10-webdash/webdash.sh
+classic|--gui|Graphical interface (browser)|Opens the modern web interface: live health, one-click diagnosis with plain-language fixes, every tool as a button, saved reports.|11-gui/gui.sh
 classic|--menu|Dialog menu|The classic themed Dialog interface.|04-interface/menu.sh
 classic|--dashboard|Classic live dashboard|The original htop-style live dashboard.|04-interface/dashboard.sh
 EOF
+}
+
+# cc_tool_needs ARGS → the external commands a tool needs ("jq", "arping dig", …)
+cc_tool_needs() {
+    case "${1%% *}" in
+        --ai-diagnose|--ai|--ask|-a) echo jq ;;
+        --ipconflict|--arpguard)     echo arping ;;
+        --vnstat)                    echo vnstat ;;
+        --trace)                     echo traceroute ;;
+        --qr)                        echo qrencode ;;
+        --dns-race|--dnsbench)       echo dig ;;
+        --speed|--bloat|--bufferbloat) echo curl ;;
+        --web)                       echo python3 ;;
+        --apps)                      echo ss ;;
+        --menu)                      echo dialog ;;
+    esac
+}
+# cc_missing ARGS → the needed commands that are NOT installed (empty = all fine)
+cc_missing() {
+    local c out=""
+    for c in $(cc_tool_needs "$1"); do has_cmd "$c" || out+="${out:+ }$c"; done
+    printf '%s' "$out"
+}
+# cc_install_hint CMDS → "sudo apt install jq iputils-arping"
+cc_install_hint() {
+    local c pk=""
+    for c in $1; do
+        case "$c" in arping) c=iputils-arping ;; dig) c=dnsutils ;; ss) c=iproute2 ;; esac
+        pk+="${pk:+ }$c"
+    done
+    printf 'sudo apt install %s' "$pk"
 }
 
 # cc_feature_category MODULE_DIR → category for a WGP-FEATURE script
@@ -251,12 +283,12 @@ cc_catalog() {
     local cat args title desc script flag rel seen=" "
     while IFS='|' read -r cat args title desc script; do
         seen+="${args%% *} "
-        printf '%s|%s|%s|%s|%s\n' "$cat" "$args" "$title" "$desc" "$script"
+        printf '%s|%s|%s|%s|%s|%s\n' "$cat" "$args" "$title" "$desc" "$script" "$(cc_tool_needs "$args")"
     done < <(cc_builtin_catalog)
     while IFS='|' read -r flag title script; do
         [[ "$seen" == *" $flag "* ]] && continue
         rel=${script#"$WGP_MODULES"/}
-        printf '%s|%s|%s|%s|%s\n' "$(cc_feature_category "${rel%%/*}")" "$flag" "$title" "★ Extra feature: $title." "$rel"
+        printf '%s|%s|%s|%s|%s|%s\n' "$(cc_feature_category "${rel%%/*}")" "$flag" "$title" "★ Extra feature: $title." "$rel" "$(cc_tool_needs "$flag")"
     done < <(wgp_features)
 }
 
@@ -521,13 +553,13 @@ cc_tick_pulse() {
 # =============================================================================
 #  Catalog / navigation state
 # =============================================================================
-declare -a T_CAT=() T_ARGS=() T_TITLE=() T_DESC=() T_SCRIPT=()
+declare -a T_CAT=() T_ARGS=() T_TITLE=() T_DESC=() T_SCRIPT=() T_MISS=()
 declare -A CAT_COUNT=()
-while IFS='|' read -r _c _a _t _d _s; do
-    T_CAT+=("$_c"); T_ARGS+=("$_a"); T_TITLE+=("$_t"); T_DESC+=("$_d"); T_SCRIPT+=("$_s")
+while IFS='|' read -r _c _a _t _d _s _n; do
+    T_CAT+=("$_c"); T_ARGS+=("$_a"); T_TITLE+=("$_t"); T_DESC+=("$_d"); T_SCRIPT+=("$_s"); T_MISS+=("$(cc_missing "$_a")")
     CAT_COUNT[$_c]=$((${CAT_COUNT[$_c]:-0} + 1))
 done < <(cc_catalog)
-unset _c _a _t _d _s
+unset _c _a _t _d _s _n
 CAT_I=0 FOCUS=side TOOL_I=0 TOOL_TOP=0 MODE=main PAL_Q="" PAL_I=0
 declare -a CUR_TOOLS=() PAL_RES=()
 DOC_FOR=-1; declare -a DOC_LINES=()
@@ -809,11 +841,12 @@ draw_tools() {
                 local bg=$CC_BG_PANEL fg=$CC_WHITE; ((foc)) && { bg=$CC_ACCBG; fg=$CC_INK; }
                 L+="$bg$fg$CC_B ▸ ${T_TITLE[idx]}"; LL=$((3 + ${#T_TITLE[idx]}))
                 if ((LL > lw - 3)); then cc_ell "${T_TITLE[idx]}" $((lw - 6)); L="$bg$fg$CC_B ▸ $REPLY"; LL=$((3 + ${#REPLY})); fi
-                local room=$((lw - 2 - LL)) f=$flag; ((${#f} > room - 1)) && f=""
+                local room=$((lw - 2 - LL)) f=$flag; [[ -n "${T_MISS[idx]}" ]] && f="⚠ needs ${T_MISS[idx]}"; ((${#f} > room - 1)) && f="⚠"
                 L+="${CC_SP:0:room-${#f}-1}$f "; LL=$((lw - 2)); L+=$CC_R
             else
                 cc_ell "${T_TITLE[idx]}" $((lw - 6)); lseg "$CC_FAINT" "   "; lseg "$CC_TXT" "$REPLY"
-                ((${#T_TITLE[idx]} + ${#flag} + 6 < lw)) && lright "$CC_FAINT" "$flag "
+                if [[ -n "${T_MISS[idx]}" ]]; then lright "$CC_WARN" "⚠ "
+                elif ((${#T_TITLE[idx]} + ${#flag} + 6 < lw)); then lright "$CC_FAINT" "$flag "; fi
             fi
         fi
         lend; put $((y + 1 + row)) $((x + 1))
@@ -837,6 +870,10 @@ draw_tools() {
         local cmd="wifiguard ${T_ARGS[idx]%% \{*}" ph
         if [[ "${T_ARGS[idx]}" == *"{?"* ]]; then ph=${T_ARGS[idx]#*\{\?}; ph=${ph%%[ \}]*}; cmd+=" [${ph,,}]"; fi
         lstart "$iw"; lseg "" "  "; L+="$CC_BG_PANEL"; lseg "$CC_ACC2$CC_B$CC_BG_PANEL" " \$ "; lseg "$CC_WHITE$CC_BG_PANEL" "$cmd "; lend; put "$dy" $((dx + 1)); ((dy++))
+        if [[ -n "${T_MISS[idx]}" ]]; then
+            cc_ell "⚠ needs ${T_MISS[idx]}: $(cc_install_hint "${T_MISS[idx]}")" $((iw - 3))
+            lstart "$iw"; lseg "$CC_WARN$CC_B" "  $REPLY"; lend; put "$dy" $((dx + 1)); ((dy++))
+        fi
         blank "$dy" $((dx + 1)) "$iw"; ((dy++))
         if ((DOC_FOR != idx)); then mapfile -t DOC_LINES < <(cc_script_doc "$WGP_MODULES/${T_SCRIPT[idx]}"); DOC_FOR=$idx; fi
         local stop=$((y + h - 4))
@@ -898,7 +935,7 @@ draw_palette() {
             else
                 lseg "$CC_TXT" "   ${T_TITLE[idx]}"; lseg "$CC_FAINT" "  ${T_ARGS[idx]%% \{*}"; lright "$CC_DIM" "$tag  "
             fi
-        elif ((n == 0 && row == 0)); then lseg "$CC_DIM" "   no tool matches “$PAL_Q”"
+        elif ((n == 0 && row == 0)); then lseg "$CC_DIM" "   no tool matches '$PAL_Q'"
         fi
         lend; put $((y + 3 + row)) $((x + 1))
     done
@@ -1002,6 +1039,10 @@ cc_enter() { scr_alt_on; stty -echo -icanon 2>/dev/null; cur_hide; CC_DIRTY=1; }
 cc_launch() {   # cc_launch TOOL_INDEX
     local idx=$1 args=${T_ARGS[$1]} word val
     local -a argv=()
+    if [[ -n "${T_MISS[idx]}" ]]; then
+        toast "⚠ ${T_TITLE[idx]} needs ${T_MISS[idx]} — $(cc_install_hint "${T_MISS[idx]}")" "$CC_BG_WARN" 8
+        return 0
+    fi
     cc_leave
     printf '\n %s▶ %s%s  %s$ wifiguard %s%s\n\n' "$CC_ACC$CC_B" "${T_TITLE[idx]}" $'\e[0m' "$CC_DIM" "${args%% \{*}" $'\e[0m'
     # split args, prompting for {?Label} placeholders

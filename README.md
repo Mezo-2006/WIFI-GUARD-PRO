@@ -69,6 +69,17 @@ network information, measures data usage live, and saves timestamped reports. Yo
 ```
 *(In a real terminal it's fully colored. Screenshots of each screen go in `docs/screenshots/`.)*
 
+## 🖥 Graphical interface (`wifiguard --gui`): no terminal skills needed
+
+Opens a modern dashboard in your web browser (it runs only on your own computer, behind a secret link):
+
+* **Overview:** a live quality score ring, plain-language verdict ("Your connection is excellent"), latency and traffic charts, network and health cards, and a "What this means" box that explains problems in simple words.
+* **Diagnosis:** one click checks your connection in 7 steps (interface, IP, router, internet, DNS, web) and shows exactly where it breaks, with a suggested fix you can copy. It runs automatically when you open the page.
+* **Tools:** every feature as a card with a Run button and live output. Tools that need a missing program show the install command instead of failing.
+* **Reports:** create and read your saved TXT reports.
+
+`wifiguard --gui stop` closes it. Uses port 47653 (change with `GUI_PORT`). Needs only `python3`.
+
 ## ◈ Command Center (`wifiguard --ui`)
 
 A full-screen control room for **every** feature, written in pure Bash:
@@ -107,6 +118,7 @@ wifiguard                  # interactive menu
 | Command | What it does |
 |---|---|
 | `wifiguard` | Interactive Dialog menu |
+| `wifiguard --gui` | ★ Graphical interface in your browser (diagnosis, tools, reports) |
 | `wifiguard --ui` | ★ Command Center: full-screen live control room for every tool |
 | `wifiguard --dashboard` | Live full-screen dashboard |
 | `wifiguard --check` | Internet connection check |
@@ -154,6 +166,7 @@ WIFI-GUARD-PRO/
 │   │   ├── command_center.sh  #  ★ Command Center (wifiguard --ui)
 │   │   ├── dashboard.sh       #  ★ live full-screen dashboard
 │   │   └── themes/            #  ★ cyber · ocean · matrix · sunset
+│   ├── 11-gui/                # ★ browser interface (server.py + www/)
 │   └── 05-reporting/          # 👤 Member 5: Reporting & Documentation
 │       ├── report.sh          #    TXT report generator
 │       ├── logger.sh          #    timestamped log + CSV history + rotation

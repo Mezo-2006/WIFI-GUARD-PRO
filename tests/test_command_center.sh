@@ -60,3 +60,9 @@ assert_true  "match: missing word fails"  '! cc_match "dns radar" "DNS benchmark
 assert_true  "script doc reads header"    'cc_script_doc "$WGP_MODULES/04-interface/command_center.sh" | grep -q "control room"'
 cc_ell "Bufferbloat test" 8;  assert_eq "ellipsis cuts long text" "Bufferb…" "$REPLY"
 cc_ell "short" 8;             assert_eq "ellipsis keeps short text" "short" "$REPLY"
+assert_eq "needs: ai tools want jq"        "jq"       "$(cc_tool_needs "--ask")"
+assert_eq "needs: args are ignored"        "dig"      "$(cc_tool_needs "--dns-race --foo")"
+assert_eq "needs: plain tools need nothing" ""        "$(cc_tool_needs "--info")"
+assert_eq "missing: unknown command is reported" "arping" "$(PATH=/nonexistent cc_missing "--ipconflict")"
+assert_eq "install hint maps package names" "sudo apt install iputils-arping dnsutils" "$(cc_install_hint "arping dig")"
+assert_true "catalog has a needs column" 'cc_catalog | grep -q "^labs|--qr|.*|qrencode$"'

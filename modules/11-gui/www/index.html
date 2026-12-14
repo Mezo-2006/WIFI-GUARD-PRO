@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WiFi Guard Pro</title>
+<style>
+:root{
+  --bg:#0b0e17; --panel:#121726; --panel2:#181e31; --line:#232b45; --txt:#e6eaf7; --dim:#8791b3; --faint:#4a5379;
+  --acc:#4cc9f0; --acc2:#a78bfa; --ok:#4ade80; --warn:#fbbf24; --bad:#fb7185; --shadow:0 10px 40px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){
+  --bg:#f1f4fb; --panel:#ffffff; --panel2:#f5f7fd; --line:#dde3f2; --txt:#161b2e; --dim:#5b6585; --faint:#aab3d0;
+  --acc:#0891b2; --acc2:#7c3aed; --ok:#16a34a; --warn:#d97706; --bad:#e11d48; --shadow:0 10px 30px rgba(40,60,120,.12);}}
+:root[data-theme=light]{--bg:#f1f4fb; --panel:#ffffff; --panel2:#f5f7fd; --line:#dde3f2; --txt:#161b2e; --dim:#5b6585; --faint:#aab3d0;
+  --acc:#0891b2; --acc2:#7c3aed; --ok:#16a34a; --warn:#d97706; --bad:#e11d48; --shadow:0 10px 30px rgba(40,60,120,.12)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background-image:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--acc2) 14%,transparent),transparent),
+  radial-gradient(700px 400px at -5% 110%,color-mix(in srgb,var(--acc) 12%,transparent),transparent);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100%}
+aside{background:color-mix(in srgb,var(--panel) 88%,transparent);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 10px 20px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;box-shadow:0 6px 20px color-mix(in srgb,var(--acc) 40%,transparent)}
+.brand b{display:block;font-size:16px;letter-spacing:.2px}.brand small{color:var(--dim);font-size:12px}
+nav button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:0;background:none;border-radius:11px;color:var(--dim);text-align:left;font-weight:500;transition:.15s}
+nav button:hover{background:var(--panel2);color:var(--txt)}
+nav button.on{background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 22%,transparent),transparent);color:var(--txt);box-shadow:inset 3px 0 var(--acc)}
+nav svg{width:19px;height:19px;flex:none}
+.side-foot{margin-top:auto;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);font-size:13px;color:var(--dim)}
+.side-foot b{color:var(--txt);display:block;font-size:14px;margin-bottom:2px}
+main{padding:26px 30px 50px;max-width:1320px;width:100%}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+h1{font-size:25px;letter-spacing:-.3px}.sub{color:var(--dim);font-size:14px;margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;font-weight:600;font-size:13px;border:1px solid var(--line);background:var(--panel)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--faint)}
+.pill.online .dot{background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 1.8s infinite}
+.pill.unstable .dot{background:var(--warn)}.pill.offline .dot{background:var(--bad)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.card h3{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);font-weight:600;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center;margin-bottom:18px}
+.ring{position:relative;width:200px;height:200px}
+.ring svg{transform:rotate(-90deg);width:100%;height:100%}
+.ring .bg{stroke:var(--line)}
+.ring .fg{transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1),stroke .4s}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .n{font-size:54px;font-weight:700;letter-spacing:-2px;line-height:1}
+.ring .g{display:inline-block;margin-top:8px;padding:2px 12px;border-radius:99px;font-weight:700;font-size:13px;color:#0b0e17}
+.hero h2{font-size:27px;letter-spacing:-.4px;margin-bottom:6px}.hero p{color:var(--dim);margin-bottom:18px;max-width:60ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile small{color:var(--dim);font-size:12px;display:block}.tile b{font-size:21px;letter-spacing:-.5px}.tile u{text-decoration:none;color:var(--dim);font-size:12px;margin-left:3px}
+canvas{width:100%;height:190px;display:block}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;font-size:14px}
+.kv span:nth-child(odd){color:var(--dim)}.kv span:nth-child(even){text-align:right;word-break:break-all;font-weight:500}
+.insight{display:flex;gap:11px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.insight:last-child{border:0}.insight i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#0b0e17}
+.btn{border:1px solid var(--line);background:var(--panel2);padding:9px 16px;border-radius:11px;font-weight:600;transition:.15s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--acc);transform:translateY(-1px)}
+.btn.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));border:0;color:#fff;box-shadow:0 6px 22px color-mix(in srgb,var(--acc) 35%,transparent)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.page{display:none}.page.on{display:block;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+/* diagnosis */
+.verdict{display:flex;gap:18px;align-items:center;padding:22px;border-radius:18px;margin-bottom:18px;border:1px solid var(--line);background:var(--panel)}
+.verdict .big{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;font-size:30px;color:#0b0e17;flex:none}
+.verdict h2{font-size:22px}.verdict p{color:var(--dim);margin-top:3px}
+.v-ok{border-color:color-mix(in srgb,var(--ok) 50%,var(--line))}.v-ok .big{background:var(--ok)}
+.v-warn{border-color:color-mix(in srgb,var(--warn) 50%,var(--line))}.v-warn .big{background:var(--warn)}
+.v-fail{border-color:color-mix(in srgb,var(--bad) 55%,var(--line))}.v-fail .big{background:var(--bad)}
+.v-idle .big{background:var(--faint)}
+.steps{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;opacity:0;transform:translateX(-8px);transition:.35s}
+.step.show{opacity:1;transform:none}
+.step .ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#0b0e17;background:var(--faint)}
+.step.PASS .ic{background:var(--ok)}.step.WARN .ic{background:var(--warn)}.step.FAIL .ic{background:var(--bad)}
+.step b{display:block}.step span{color:var(--dim);font-size:14px}
+.step .fix{grid-column:2/4;margin-top:-4px;font-size:14px;background:var(--panel2);border-radius:10px;padding:9px 12px;border:1px solid var(--line)}
+.step .tag{font-size:12px;font-weight:700;letter-spacing:.8px;color:var(--dim)}
+.step.PASS .tag{color:var(--ok)}.step.WARN .tag{color:var(--warn)}.step.FAIL .tag{color:var(--bad)}
+.spin{width:18px;height:18px;border:3px solid color-mix(in srgb,var(--acc) 30%,transparent);border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* tools */
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+input[type=search],input[type=text]{background:var(--panel);border:1px solid var(--line);color:var(--txt);padding:10px 14px;border-radius:12px;font:inherit;min-width:260px;outline:none}
+input:focus{border-color:var(--acc)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--dim);font-weight:500;font-size:13px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#0b0e17;font-weight:700}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:9px;transition:.18s}
+.tool:hover{border-color:color-mix(in srgb,var(--acc) 60%,var(--line));transform:translateY(-2px);box-shadow:var(--shadow)}
+.tool h4{font-size:15.5px}.tool p{color:var(--dim);font-size:13.5px;flex:1}
+.tool code{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);background:var(--panel2);padding:3px 8px;border-radius:7px;align-self:flex-start}
+.tool .row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:4px}
+.badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}
+.badge.t{background:color-mix(in srgb,var(--acc2) 22%,transparent);color:var(--acc2)}
+/* console drawer */
+.drawer{position:fixed;inset:0 0 0 auto;width:min(720px,100%);background:var(--panel);border-left:1px solid var(--line);box-shadow:-20px 0 60px rgba(0,0,0,.4);transform:translateX(105%);transition:.3s;z-index:20;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}
+.drawer pre{flex:1;overflow:auto;margin:0;padding:18px 20px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;background:var(--bg)}
+.drawer footer{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;color:var(--dim);font-size:13px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:15;display:none}.scrim.on{display:block}
+/* reports */
+.rep{display:grid;grid-template-columns:300px 1fr;gap:18px}
+.rlist{display:grid;gap:8px;align-content:start;max-height:70vh;overflow:auto}
+.ritem{padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-align:left}
+.ritem.on{border-color:var(--acc)}.ritem small{display:block;color:var(--dim)}
+.rview{white-space:pre-wrap;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;max-height:70vh;overflow:auto}
+.empty{color:var(--dim);text-align:center;padding:40px 10px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);background:var(--panel);border:1px solid var(--line);padding:11px 20px;border-radius:12px;box-shadow:var(--shadow);opacity:0;transition:.3s;z-index:40;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.offline-banner{display:none;background:color-mix(in srgb,var(--bad) 18%,var(--panel));border:1px solid var(--bad);padding:10px 16px;border-radius:12px;margin-bottom:16px}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:10px}.side-foot,.brand small{display:none}.brand{padding:4px 8px}
+  nav{display:flex;gap:4px;flex-wrap:wrap}nav button{width:auto;padding:8px 12px}.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.rep{grid-template-columns:1fr}main{padding:18px 16px 40px}.g2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1" fill="#fff"/></svg></div>
+    <div><b>WiFi Guard Pro</b><small id="ver">network monitor</small></div></div>
+  <nav id="nav">
+    <button data-p="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Overview</button>
+    <button data-p="diagnosis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Diagnosis</button>
+    <button data-p="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Tools</button>
+    <button data-p="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>Reports</button>
+  </nav>
+  <div class="side-foot"><b id="sf-host">—</b><span id="sf-net">connecting…</span><br><a href="#" id="theme" style="color:var(--acc);text-decoration:none">Switch light / dark</a></div>
+</aside>
+
+<main>
+<div class="offline-banner" id="lost">The WiFi Guard background service stopped. Start it again with <b>wifiguard --gui</b>.</div>
+
+<!-- OVERVIEW -->
+<section class="page on" id="p-overview">
+  <div class="top"><div><h1>Overview</h1><div class="sub" id="ov-sub">Live network health, updated every second</div></div>
+    <span class="pill" id="pill"><i class="dot"></i><span id="pill-t">Connecting…</span></span></div>
+  <div class="card hero">
+    <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52" fill="none" stroke-width="9"/><circle class="fg" id="ring" cx="60" cy="60" r="52" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" stroke="var(--acc)"/></svg>
+      <div class="mid"><span class="n" id="score">–</span><span><span class="g" id="grade">–</span></span></div></div>
+    <div>
+      <h2 id="headline">Checking your connection…</h2><p id="lead">Hold on while the first measurements come in.</p>
+      <div class="tiles">
+        <div class="tile"><small>Latency</small><b id="t-lat">–</b><u>ms</u></div>
+        <div class="tile"><small>Jitter</small><b id="t-jit">–</b><u>ms</u></div>
+        <div class="tile"><small>Packet loss</small><b id="t-loss">–</b><u>%</u></div>
+        <div class="tile"><small>Download</small><b id="t-rx">–</b></div>
+        <div class="tile"><small>Upload</small><b id="t-tx">–</b></div>
+      </div>
+      <div class="actions"><button class="btn pri" onclick="go('diagnosis');runDoctor()">Run diagnosis</button>
+        <button class="btn" onclick="quick('--speed')">Speed test</button><button class="btn" onclick="quick('--report')">Save a report</button></div>
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>Latency <span id="lat-note" style="text-transform:none;letter-spacing:0"></span></h3><canvas id="c-lat"></canvas></div>
+    <div class="card"><h3>Traffic <span style="text-transform:none;letter-spacing:0"><b style="color:var(--acc)">▼ download</b> &nbsp; <b style="color:var(--acc2)">▲ upload</b></span></h3><canvas id="c-tr"></canvas></div>
+  </div>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><h3>Network</h3><div class="kv" id="net"></div></div>
+    <div class="card"><h3>Health</h3><div class="kv" id="health"></div></div>
+    <div class="card"><h3>What this means</h3><div id="insights"></div></div>
+  </div>
+</section>
+
+<!-- DIAGNOSIS -->
+<section class="page" id="p-diagnosis">
+  <div class="top"><div><h1>Diagnosis</h1><div class="sub">Checks your connection layer by layer and tells you what to do</div></div>
+    <button class="btn pri" id="dbtn" onclick="runDoctor()">Run full diagnosis</button></div>
+  <div class="verdict v-idle" id="verdict"><div class="big">?</div><div><h2>Ready when you are</h2><p>Press “Run full diagnosis” — it takes about 10 seconds.</p></div></div>
+  <div class="steps" id="steps"></div>
+</section>
+
+<!-- TOOLS -->
+<section class="page" id="p-tools">
+  <div class="top"><div><h1>Tools</h1><div class="sub">Every WiFi Guard feature, one click away</div></div></div>
+  <div class="bar"><input type="search" id="q" placeholder="Search tools…  ( press / )"><div class="chips" id="chips"></div></div>
+  <div class="tools" id="tools"></div>
+</section>
+
+<!-- REPORTS -->
+<section class="page" id="p-reports">
+  <div class="top"><div><h1>Reports</h1><div class="sub">Every report is a timestamped TXT file</div></div>
+    <button class="btn pri" onclick="quick('--report')">Create report now</button></div>
+  <div class="rep"><div class="rlist" id="rlist"></div><div class="card"><div class="rview" id="rview"><div class="empty">Select a report to read it.</div></div></div></div>
+</section>
+</main>
+</div>
+
+<div class="scrim" id="scrim" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <header><div><b id="d-title">Running…</b><div class="sub" id="d-cmd" style="font-family:ui-monospace,Consolas,monospace;font-size:12.5px"></div></div>
+    <button class="btn" onclick="closeDrawer()">Close</button></header>
+  <pre id="d-out"></pre>
+  <footer><span id="d-stat"></span><span style="flex:1"></span><button class="btn" id="d-stop" onclick="stopJob()">Stop</button><button class="btn" onclick="copyOut()">Copy output</button></footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const BASE = location.pathname.replace(/[^/]*$/, '');
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const api = (p, o) => fetch(BASE + p, o).then(r => r.json());
+const post = (p, b) => api(p, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(b)});
+let ST = null, CAT = [], failCount = 0;
+
+/* ---------- helpers ---------- */
+const fmtBits = b => { b *= 8; return b >= 1e9 ? [(b/1e9).toFixed(2),'Gbps'] : b >= 1e6 ? [(b/1e6).toFixed(1),'Mbps'] : b >= 1e3 ? [Math.round(b/1e3),'Kbps'] : [Math.round(b),'bps']; };
+const fmtBytes = b => { const u = ['B','KiB','MiB','GiB','TiB']; let i = 0; while (b >= 1024 && i < 4) { b /= 1024; i++; } return (i ? b.toFixed(1) : Math.round(b)) + ' ' + u[i]; };
+const fmtDur = s => s < 60 ? s + 's' : s < 3600 ? Math.floor(s/60) + 'm ' + (s%60) + 's' : Math.floor(s/3600) + 'h ' + Math.floor(s%3600/60) + 'm';
+const col = s => s >= 80 ? 'var(--ok)' : s >= 50 ? 'var(--warn)' : 'var(--bad)';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3200); }
+const copy = t => navigator.clipboard?.writeText(t).then(() => toast('Copied: ' + t.slice(0, 60)), () => toast(t));
+
+/* ---------- navigation ---------- */
+function go(p) { $$('.page').forEach(e => e.classList.toggle('on', e.id === 'p-' + p)); $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  if (p === 'reports') loadReports(); if (p === 'tools') drawTools();
+  if (p === 'diagnosis' && !go.ran) { go.ran = 1; runDoctor(); } location.hash = p; }
+$$('#nav button').forEach(b => b.onclick = () => go(b.dataset.p));
+addEventListener('keydown', e => { if (e.key === '/' && !/INPUT/.test(document.activeElement.tagName)) { e.preventDefault(); go('tools'); $('#q').focus(); } if (e.key === 'Escape') closeDrawer(); });
+$('#theme').onclick = e => { e.preventDefault(); const r = document.documentElement; const dark = matchMedia('(prefers-color-scheme:dark)').matches;
+  const cur = r.dataset.theme || (dark ? 'dark' : 'light'); r.dataset.theme = cur === 'dark' ? 'light' : 'dark'; try { localStorage.wgpTheme = r.dataset.theme } catch {} drawCharts(); };
+try { if (localStorage.wgpTheme) document.documentElement.dataset.theme = localStorage.wgpTheme } catch {}
+
+/* ---------- charts ---------- */
+function setup(c) { const d = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; if (c.width !== w * d) { c.width = w * d; c.height = h * d; } const x = c.getContext('2d'); x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,w,h); return [x, w, h]; }
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function smooth(x, pts) { x.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) { const m = (pts[i-1][0] + pts[i][0]) / 2; x.bezierCurveTo(m, pts[i-1][1], m, pts[i][1], pts[i][0], pts[i][1]); } }
+function grid(x, w, h, labels) { x.strokeStyle = css('--line'); x.fillStyle = css('--dim'); x.font = '11px system-ui'; x.lineWidth = 1;
+  labels.forEach(([y, t]) => { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); x.fillText(t, 2, y - 4); }); }
+function drawLat() {
+  const c = $('#c-lat'); if (!c || !ST) return; const [x, w, h] = setup(c); const raw = ST.hist.lat; if (raw.length < 2) return;
+  let last = raw.find(a => a > 0) || 0; const v = raw.map(a => a > 0 ? (last = a) : last);   // dropped pings keep the line level; shown as red ticks
+  const max = Math.max(ST.warn_ms * 1.1, ...v) * 1.15, Y = a => h - 6 - (a / max) * (h - 22);
+  grid(x, w, h, [[Y(ST.warn_ms), 'slow ' + ST.warn_ms + ' ms'], [Y(0) , '0']]);
+  const pts = v.map((a, i) => [i / (HIST - 1) * w + (w - (v.length - 1) / (HIST - 1) * w), Y(a)]);
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, css('--acc')); g.addColorStop(1, 'transparent');
+  x.beginPath(); smooth(x, pts); x.lineTo(pts.at(-1)[0], h); x.lineTo(pts[0][0], h); x.closePath(); x.globalAlpha = .22; x.fillStyle = g; x.fill(); x.globalAlpha = 1;
+  x.beginPath(); smooth(x, pts); x.lineWidth = 2.2; x.strokeStyle = css('--acc'); x.stroke();
+  raw.forEach((a, i) => { if (a === 0) { x.fillStyle = css('--bad'); x.globalAlpha = .7; x.fillRect(pts[i][0] - 1, 8, 3, h - 14); x.globalAlpha = 1; } });
+  const l = pts.at(-1); x.beginPath(); x.arc(l[0], l[1], 4, 0, 7); x.fillStyle = css('--acc'); x.fill();
+}
+function drawTr() {
+  const c = $('#c-tr'); if (!c || !ST) return; const [x, w, h] = setup(c); const rx = ST.hist.rx, tx = ST.hist.tx; if (rx.length < 2) return;
+  const max = Math.max(1000, ...rx, ...tx) * 1.1, mid = h / 2, k = (mid - 8) / max;
+  grid(x, w, h, [[mid, fmtBits(max)[0] + ' ' + fmtBits(max)[1] + ' peak ↑ / ↓']]);
+  const area = (v, sign, color) => { const pts = v.map((a, i) => [i / (HIST - 1) * w + (w - (v.length - 1) / (HIST - 1) * w), mid - sign * a * k]);
+    x.beginPath(); smooth(x, pts); x.lineTo(pts.at(-1)[0], mid); x.lineTo(pts[0][0], mid); x.closePath(); x.globalAlpha = .3; x.fillStyle = color; x.fill(); x.globalAlpha = 1;
+    x.beginPath(); smooth(x, pts); x.strokeStyle = color; x.lineWidth = 2; x.stroke(); };
+  area(rx, 1, css('--acc')); area(tx, -1, css('--acc2'));
+}
+const HIST = 120;
+function drawCharts() { drawLat(); drawTr(); }
+addEventListener('resize', drawCharts);
+
+/* ---------- overview ---------- */
+function kv(el, rows) { el.innerHTML = rows.filter(r => r[1] !== '' && r[1] != null).map(r => `<span>${r[0]}</span><span>${esc(r[1])}</span>`).join(''); }
+function insights(s) {
+  const out = [], add = (c, t) => out.push(`<div class="insight"><i style="background:${c}">${c.includes('ok') ? '✓' : c.includes('warn') ? '!' : '✕'}</i><span>${t}</span></div>`);
+  const st = s.static || {};
+  if (s.status === 'offline') add('var(--bad)', 'No reply from the internet. Run the <b>diagnosis</b> to find out where the connection breaks.');
+  else {
+    s.score >= 85 ? add('var(--ok)', 'Your connection is <b>excellent</b> — fine for video calls, gaming and streaming.')
+      : s.score >= 55 ? add('var(--warn)', 'Your connection is <b>usable but not great</b>. Web and video work; fast games may lag.')
+      : add('var(--bad)', 'Your connection is <b>poor</b>. Expect buffering and dropped calls.');
+    if (s.latency > s.bad_ms) add('var(--bad)', `Very slow replies (${Math.round(s.latency)} ms). Move closer to the router or restart it.`);
+    else if (s.avg > s.warn_ms) add('var(--warn)', `Replies are slowish (${Math.round(s.avg)} ms on average).`);
+    if (s.jitter > 15) add('var(--warn)', `Unsteady speed (jitter ${s.jitter} ms) — video calls may stutter.`);
+    if (s.loss > 0) add(s.loss > 5 ? 'var(--bad)' : 'var(--warn)', `${s.loss}% of tests got no answer — a sign of interference or a weak link.`);
+  }
+  if (+st.signal > 0 && +st.signal < 40) add('var(--warn)', `Weak Wi-Fi signal (${st.signal}%). Get closer to the access point.`);
+  if (st.q_level === 'warning' || st.q_level === 'exceeded') add('var(--bad)', `Data cap ${st.q_level === 'exceeded' ? 'exceeded' : 'almost used up'} (${st.q_used_pct}%).`);
+  if (st.watch === '0') add('var(--warn)', 'The outage watcher is off. Turn it on in <b>Tools</b> to be alerted about drops.');
+  if (+st.o_outages > 0) add('var(--warn)', `${st.o_outages} outage(s) recorded — longest ${fmtDur(+st.o_longest_s || 0)}.`);
+  if (out.length === 1 && s.score >= 85) add('var(--ok)', 'No problems detected. Nothing to do.');
+  $('#insights').innerHTML = out.join('');
+}
+function paint(s) {
+  ST = s; const st = s.static || {};
+  $('#ver').textContent = 'v' + s.version + ' · network monitor';
+  const word = {online:'Online', unstable:'Unstable', offline:'Offline', probing:'Checking…'}[s.status];
+  $('#pill').className = 'pill ' + s.status; $('#pill-t').textContent = word + (s.latency != null ? ' · ' + Math.round(s.latency) + ' ms' : '');
+  $('#score').textContent = s.score; const g = $('#grade'); g.textContent = s.grade; g.style.background = col(s.score);
+  const r = $('#ring'); r.style.strokeDashoffset = 326.7 * (1 - s.score / 100); r.style.stroke = col(s.score);
+  const head = {online: s.score >= 85 ? 'Your connection is excellent' : s.score >= 55 ? 'You are online — it could be better' : 'You are online, but the line is weak',
+    unstable: 'Your connection is unstable', offline: 'You are offline', probing: 'Checking your connection…'}[s.status];
+  $('#headline').textContent = head;
+  $('#lead').textContent = s.status === 'offline' ? 'Nothing answers from ' + s.target + '. Run the diagnosis to see which step fails.'
+    : s.status === 'probing' ? 'Hold on while the first measurements come in.'
+    : `Measured against ${s.target} over the last minute. Quality score ${s.score}/100.`;
+  $('#t-lat').textContent = s.latency != null ? Math.round(s.latency * 10) / 10 : '–'; $('#t-jit').textContent = s.jitter; $('#t-loss').textContent = s.loss;
+  const a = fmtBits(s.rx_rate), b = fmtBits(s.tx_rate); $('#t-rx').innerHTML = a[0] + '<u>' + a[1] + '</u>'; $('#t-tx').innerHTML = b[0] + '<u>' + b[1] + '</u>';
+  $('#lat-note').textContent = s.min != null ? `min ${s.min.toFixed(1)} · avg ${s.avg.toFixed(1)} · max ${s.max.toFixed(1)} ms` : '';
+  $('#sf-host').textContent = st.host || '—'; $('#sf-net').textContent = (s.iface || '?') + ' · ' + (st.ipv4 || 'no IP');
+  kv($('#net'), [['Interface', s.iface + (st.type ? ' (' + st.type + ')' : '')], ['Local IP', st.ipv4], ['Gateway', s.gateway], ['DNS', st.dns],
+    ['Public IP', st.pubip], ['Provider', st.isp], ['Location', [st.city, st.country].filter(Boolean).join(', ')],
+    ['Wi-Fi', st.ssid ? st.ssid + ' · ' + st.signal + '%' : 'not in use (cable or VM)']]);
+  const cap = +st.q_cap_gb > 0 ? `${st.q_used_human} of ${st.q_cap_gb} GB (${st.q_used_pct}%)` : st.q_used_human + ' this cycle · no cap';
+  kv($('#health'), [['Data used', cap], ['This session', '↓ ' + fmtBytes(s.ses_rx) + '  ↑ ' + fmtBytes(s.ses_tx)], ['Outage watcher', st.watch === '1' ? 'watching' : 'off'],
+    ['Outages recorded', st.o_outages], ['Uptime', st.o_uptime_pct ? st.o_uptime_pct + ' %' : ''], ['Reports saved', st.reports]]);
+  insights(s); drawCharts();
+}
+async function tick() {
+  try { paint(await api('api/state')); failCount = 0; $('#lost').style.display = 'none'; }
+  catch { if (++failCount > 3) $('#lost').style.display = 'block'; }
+  setTimeout(tick, 1000);
+}
+
+/* ---------- diagnosis ---------- */
+const ICON = {PASS:'✓', WARN:'!', FAIL:'✕'};
+let DOC_BUSY = false;
+async function runDoctor() {
+  if (DOC_BUSY) return; DOC_BUSY = true;
+  const b = $('#dbtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Checking…';
+  $('#steps').innerHTML = ''; setVerdict('idle', '…', 'Running the 7 checks…', 'Testing the interface, address, router, internet, DNS and web access.');
+  let d; try { d = await api('api/doctor'); } catch { d = {steps: [], verdict: 'error'}; }
+  DOC_BUSY = false; b.disabled = false; b.textContent = 'Run again';
+  if (!d.steps.length) return setVerdict('fail', '✕', 'Could not run the diagnosis', 'Check that WiFi Guard is still running.');
+  const box = $('#steps');
+  d.steps.forEach((s, i) => { const e = document.createElement('div'); e.className = 'step ' + s.result;
+    e.innerHTML = `<div class="ic">${ICON[s.result] || '?'}</div><div><b>${s.n}. ${esc(s.name)}</b><span>${esc(s.detail)}</span></div><div class="tag">${s.result}</div>` +
+      (s.fix ? `<div class="fix">💡 ${esc(s.fix)}${/^(sudo|nmcli|ip )/.test(s.fix) || /: *sudo /.test(s.fix) ? ` <button class="btn" style="padding:3px 10px;margin-left:8px" onclick="copy(${esc(JSON.stringify(s.fix.replace(/^.*?: *(sudo)/, '$1')))})">Copy</button>` : ''}</div>` : '');
+    box.appendChild(e); setTimeout(() => e.classList.add('show'), 90 * i + 50); });
+  if (d.verdict === 'ok') setVerdict('ok', '✓', 'Everything is working', 'All 7 layers passed — nothing to fix. Last checked ' + d.time + '.');
+  else if (d.verdict === 'warn') setVerdict('warn', '!', 'Working, with notes', (d.warnings[0]?.fix || 'Review the warnings below.') + ' · ' + d.time);
+  else setVerdict('fail', '✕', 'Problem found at step ' + d.root.n + ': ' + d.root.name, d.root.detail + '. Suggested fix: ' + d.root.fix);
+}
+function setVerdict(k, ic, h, p) { const v = $('#verdict'); v.className = 'verdict v-' + k; v.innerHTML = `<div class="big">${ic}</div><div><h2>${esc(h)}</h2><p>${esc(p)}</p></div>`; }
+
+/* ---------- tools ---------- */
+let CATSEL = 'all';
+const CATN = {conn:'Connection', net:'Network', usage:'Usage', reports:'Reports', ai:'AI', labs:'Labs', classic:'Classic'};
+async function loadCat() { CAT = await api('api/catalog'); drawTools(); }
+function drawTools() {
+  const q = $('#q').value.toLowerCase().trim(), cats = ['all', ...new Set(CAT.map(t => t.cat))];
+  $('#chips').innerHTML = cats.map(c => `<button class="chip ${c === CATSEL ? 'on' : ''}" onclick="CATSEL='${c}';drawTools()">${c === 'all' ? 'All' : CATN[c] || c}</button>`).join('');
+  const list = CAT.filter(t => (CATSEL === 'all' || t.cat === CATSEL) && (!q || (t.title + ' ' + t.desc + ' ' + t.args).toLowerCase().includes(q)));
+  $('#tools').innerHTML = list.length ? list.map(t => {
+    const apt = t.missing.map(c => ({arping:'iputils-arping', dig:'dnsutils', ss:'iproute2'}[c] || c)).join(' ');
+    let act;
+    if (t.terminal) act = `<span class="badge t">Terminal</span><button class="btn" onclick="copy('wifiguard ${t.args}')">Copy command</button>`;
+    else if (t.missing.length) act = `<span class="badge">Needs ${t.missing.join(', ')}</span><button class="btn" onclick="copy('sudo apt install ${apt}')">Copy install</button>`;
+    else act = `<span></span><button class="btn pri" onclick="runTool(${t.id})">Run</button>`;
+    return `<div class="tool"><h4>${esc(t.title)}</h4><p>${esc(t.desc)}</p><code>wifiguard ${esc(t.args)}</code>` +
+      (t.param && !t.terminal && !t.missing.length ? `<input type="text" id="par-${t.id}" placeholder="${esc(t.param)}" style="min-width:0">` : '') + `<div class="row">${act}</div></div>`;
+  }).join('') : '<div class="empty">No tool matches your search.</div>';
+}
+$('#q').oninput = drawTools;
+let JOB = null;
+function openDrawer() { $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); }
+function closeDrawer() { $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); }
+async function runTool(id, param) {
+  const t = CAT.find(x => x.id === id); if (param === undefined) param = $('#par-' + id)?.value || '';
+  const r = await post('api/run', {id, param}); if (r.error) return toast(r.error);
+  JOB = r.job; $('#d-title').textContent = t.title; $('#d-cmd').textContent = '$ wifiguard ' + t.args + (param ? ' ' + param : ''); $('#d-out').textContent = ''; openDrawer(); pollJob();
+}
+async function pollJob() {
+  if (!JOB) return; const id = JOB; let j; try { j = await api('api/job?id=' + id); } catch { return; }
+  if (id !== JOB) return; const o = $('#d-out'), at = o.scrollTop + o.clientHeight >= o.scrollHeight - 30; o.textContent = j.out || '…';
+  if (at) o.scrollTop = o.scrollHeight; $('#d-stop').style.display = j.done ? 'none' : '';
+  $('#d-stat').innerHTML = j.done ? (j.rc === 0 ? '<b style="color:var(--ok)">✓ Finished</b>' : '<b style="color:var(--warn)">Finished with code ' + j.rc + '</b>') + ' in ' + j.secs + 's' : '<span class="spin"></span> running · ' + j.secs + 's';
+  if (!j.done) setTimeout(pollJob, 500); else if (/report/i.test(j.title)) loadReports();
+}
+const stopJob = () => JOB && post('api/stop', {job: JOB});
+const copyOut = () => copy($('#d-out').textContent);
+async function quick(args) { if (!CAT.length) await loadCat(); const t = CAT.find(x => x.args === args); if (t) runTool(t.id, ''); }
+
+/* ---------- reports ---------- */
+async function loadReports() {
+  const l = await api('api/reports'); const box = $('#rlist');
+  box.innerHTML = l.length ? l.map(r => `<button class="ritem" data-n="${esc(r.name)}"><b>${esc(r.name.replace(/\.txt$/, ''))}</b><small>${new Date(r.time * 1000).toLocaleString()} · ${fmtBytes(r.size)}</small></button>`).join('') : '<div class="empty">No reports yet. Create one with the button above.</div>';
+  $$('.ritem').forEach(b => b.onclick = async () => { $$('.ritem').forEach(x => x.classList.toggle('on', x === b)); const d = await api('api/reports?name=' + encodeURIComponent(b.dataset.n)); $('#rview').textContent = d.text || d.error; });
+}
+
+/* ---------- start ---------- */
+loadCat(); tick(); go(['overview','diagnosis','tools','reports'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview');
+</script>
+</body>
+</html>

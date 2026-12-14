@@ -131,9 +131,13 @@ netwatch_show() {
     NETWATCH_STOP=0
     trap 'NETWATCH_STOP=1' INT TERM
     SECONDS=0
+    rc=0
 
     while ((NETWATCH_STOP == 0)); do
-        ((secs > 0 && SECONDS >= secs)) && break
+        # At the time limit stop once nothing is waiting (the last read timed out),
+        # so events that arrived on a slow or busy machine are not thrown away.
+        # Hard stop 2 s later even if events keep coming.
+        ((secs > 0 && SECONDS >= secs && (rc > 1 || SECONDS >= secs + 2))) && break
         # Wait at most 1 second for a line, so the time limit is checked often
         IFS= read -r -t 1 -u 3 line; rc=$?
         if ((rc == 1)); then eof=1; break; fi     # end of file: monitor died

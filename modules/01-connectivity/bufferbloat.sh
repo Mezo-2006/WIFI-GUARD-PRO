@@ -26,8 +26,9 @@ BLOAT_RESULT=""                        # "count median p95 max" of last phase
 BLOAT_NOREPLY=999999                   # "median" used when a loaded phase got no replies (grades F)
 
 # parse_rtts: stdin = ping output → one RTT (ms) per line, from "time=" fields.
+# Duplicate replies ("(DUP!)", common on VM/WSL networks) are not extra answers: skipped.
 parse_rtts() {
-    LC_ALL=C sed -n 's/.*time[=<]\([0-9.]*\) *ms.*/\1/p'
+    LC_ALL=C grep -v 'DUP!' | LC_ALL=C sed -n 's/.*time[=<]\([0-9.]*\) *ms.*/\1/p'
 }
 
 # rtt_stats: stdin = numbers → "count median p95 max".

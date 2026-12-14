@@ -12,8 +12,10 @@ REAL_USER="${SUDO_USER:-$USER}"
 bash "$ROOT/modules/01-connectivity/outage_watch.sh" stop 2>/dev/null
 if [[ "$REAL_USER" != root ]]; then
     sudo -u "$REAL_USER" bash "$ROOT/modules/10-webdash/webdash.sh" stop 2>/dev/null
+    sudo -u "$REAL_USER" bash "$ROOT/modules/11-gui/gui.sh" stop >/dev/null 2>&1
 else
     bash "$ROOT/modules/10-webdash/webdash.sh" stop 2>/dev/null
+    bash "$ROOT/modules/11-gui/gui.sh" stop >/dev/null 2>&1
 fi
 if [[ "$REAL_USER" != root ]]; then
     sudo -u "$REAL_USER" bash "$ROOT/modules/05-reporting/scheduler.sh" remove all 2>/dev/null

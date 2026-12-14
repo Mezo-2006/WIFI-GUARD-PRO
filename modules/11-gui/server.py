@@ -1,0 +1,413 @@
+#!/usr/bin/env python3
+"""WiFi Guard Pro - graphical interface server (standard library only).
+
+Serves modules/11-gui/www and a small JSON API on 127.0.0.1 behind a secret
+token. Tools are run from a whitelist (the tool catalog), never from raw input.
+
+  GET  /<token>/                 the page
+  GET  /<token>/api/state        live numbers + history + static facts
+  GET  /<token>/api/catalog      every tool, with missing-dependency info
+  GET  /<token>/api/doctor       the 7-layer diagnosis as JSON
+  POST /<token>/api/run          start a tool   {"id": N, "param": "host"}
+  GET  /<token>/api/job?id=...   output so far of a started tool
+  POST /<token>/api/stop         stop a running tool  {"job": "..."}
+  GET  /<token>/api/reports      saved TXT reports (+ ?name=... for one)
+"""
+import json, os, re, shutil, signal, subprocess, sys, threading, time, uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse, parse_qs
+
+ROOT = os.environ.get("WGP_ROOT") or os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+STATE = os.environ.get("WGP_STATE_DIR") or os.path.expanduser("~/.local/state/wifiguard")
+PORT = int(os.environ.get("GUI_PORT", "47653"))
+TOKEN = os.environ.get("GUI_TOKEN") or uuid.uuid4().hex[:24]
+TARGET = os.environ.get("WGP_PING_TARGET", "8.8.8.8")
+WARN_MS = float(os.environ.get("WGP_WARN_MS", "100"))
+BAD_MS = float(os.environ.get("WGP_BAD_MS", "250"))
+REPORT_DIR = os.environ.get("WGP_REPORT_DIR") or os.path.join(ROOT, "reports")
+VERSION = os.environ.get("WGP_VERSION", "")
+GUI_DIR = os.path.dirname(os.path.abspath(__file__))
+WWW = os.path.join(GUI_DIR, "www")
+HIST = 120
+ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b[()][A-Z0-9]")
+
+# Tools that need a real terminal (interactive, endless or full-screen)
+TERMINAL_ONLY = {"--ask", "--agent-key", "--radar", "--radar --demo", "--spectrum --live", "--watch live",
+                 "--menu", "--dashboard", "--ai-diagnose", "--heatmap", "--qr"}
+# Same tool, but bounded so it ends by itself in a browser
+OVERRIDES = {"--bandwidth 30": ["--bandwidth", "8"], "--netwatch": ["--netwatch", "--for", "10"]}
+
+lock = threading.Lock()
+S = {"lat": [], "ok": [], "rx": [], "tx": [], "score": [], "static": {}, "ifc": "", "gw": "",
+     "cur_rx": 0, "cur_tx": 0, "ses_rx": 0, "ses_tx": 0, "since": time.time(), "last_lat": None}
+JOBS = {}
+
+
+# ----------------------------------------------------------------- helpers
+def quality_score(lat, loss, jit):
+    """Same formula as quality_score() in connectivity.sh."""
+    if lat is None or loss >= 100:
+        return 0
+    s = 100.0
+    if lat > 20:
+        s -= min((lat - 20) / 4, 40)
+    s -= min(jit, 20)
+    s -= min(loss * 4, 40)
+    return max(0, int(s + 0.5))
+
+
+def grade(s):
+    return "A+" if s >= 95 else "A" if s >= 85 else "B" if s >= 70 else "C" if s >= 55 else "D" if s >= 40 else "F"
+
+
+def default_iface():
+    try:
+        out = subprocess.run(["ip", "route", "show", "default"], capture_output=True, text=True, timeout=3).stdout
+        m = re.search(r"default via (\S+) dev (\S+)", out)
+        if m:
+            return m.group(2), m.group(1)
+    except Exception:
+        pass
+    return "", ""
+
+
+def counters(ifc):
+    try:
+        with open("/proc/net/dev") as f:
+            for line in f:
+                if line.strip().startswith(ifc + ":"):
+                    p = line.split(":", 1)[1].split()
+                    return int(p[0]), int(p[8])
+    except Exception:
+        pass
+    return None
+
+
+def ping_once():
+    try:
+        out = subprocess.run(["ping", "-n", "-c", "1", "-W", "1", TARGET], capture_output=True, text=True,
+                             timeout=4, env={**os.environ, "LC_ALL": "C"}).stdout
+        m = re.search(r"time[=<]([\d.]+)", out)
+        return float(m.group(1)) if m else None
+    except Exception:
+        return None
+
+
+def push(key, val):
+    S[key].append(val)
+    if len(S[key]) > HIST:
+        del S[key][0]
+
+
+def sampler():
+    prev = None
+    n = 0
+    while True:
+        t0 = time.time()
+        if n % 15 == 0:
+            S["ifc"], S["gw"] = default_iface()
+        c = counters(S["ifc"]) if S["ifc"] else None
+        lat = ping_once()
+        now = time.time()
+        with lock:
+            if c and prev:
+                dt = max(now - prev[0], 0.05)
+                drx, dtx = max(c[0] - prev[1], 0), max(c[1] - prev[2], 0)
+                S["ses_rx"] += drx
+                S["ses_tx"] += dtx
+                S["cur_rx"], S["cur_tx"] = drx / dt, dtx / dt
+                push("rx", round(S["cur_rx"])); push("tx", round(S["cur_tx"]))
+            if c:
+                prev = (now, c[0], c[1])
+            S["last_lat"] = lat
+            push("lat", lat if lat is not None else 0)
+            push("ok", 1 if lat is not None else 0)
+            win = S["ok"][-60:]
+            loss = (len(win) - sum(win)) * 100 / len(win)
+            lats = [v for v in S["lat"][-60:] if v > 0]
+            jit = sum(abs(a - b) for a, b in zip(lats, lats[1:])) / (len(lats) - 1) if len(lats) > 1 else 0
+            avg = sum(lats) / len(lats) if lats else None
+            S["loss"], S["jitter"], S["avg"] = round(loss, 1), round(jit, 1), avg
+            S["min"], S["max"] = (min(lats), max(lats)) if lats else (None, None)
+            sc = quality_score(avg, loss, jit)
+            S["cur_score"] = sc
+            push("score", sc)
+        n += 1
+        time.sleep(max(0.2, 1.0 - (time.time() - t0)))
+
+
+def static_refresher():
+    script = os.path.join(GUI_DIR, "static.sh")
+    while True:
+        try:
+            out = subprocess.run(["bash", script], capture_output=True, text=True, timeout=40, cwd=ROOT).stdout
+            kv = {}
+            for line in out.splitlines():
+                if "=" in line:
+                    k, v = line.split("=", 1)
+                    kv[k] = v
+            with lock:
+                S["static"] = kv
+        except Exception:
+            pass
+        time.sleep(15)
+
+
+def status_word():
+    if S["last_lat"] is None:
+        return "offline"
+    return "unstable" if S.get("loss", 0) >= 50 else "online"
+
+
+def state_json():
+    with lock:
+        sc = S.get("cur_score", 0)
+        stat = S["static"]
+        d = {
+            "version": VERSION, "target": TARGET, "warn_ms": WARN_MS, "bad_ms": BAD_MS, "uptime": int(time.time() - S["since"]),
+            "status": status_word() if S["lat"] else "probing", "latency": S["last_lat"], "avg": S.get("avg"), "min": S.get("min"),
+            "max": S.get("max"), "jitter": S.get("jitter", 0), "loss": S.get("loss", 0), "score": sc, "grade": grade(sc),
+            "rx_rate": S["cur_rx"], "tx_rate": S["cur_tx"], "ses_rx": S["ses_rx"], "ses_tx": S["ses_tx"],
+            "iface": S["ifc"], "gateway": S["gw"],
+            "hist": {k: S[k][-HIST:] for k in ("lat", "rx", "tx", "score", "ok")},
+            "static": stat,
+        }
+    return d
+
+
+def read_catalog():
+    try:
+        out = subprocess.run(["bash", os.path.join(GUI_DIR, "catalog.sh")], capture_output=True, text=True,
+                             timeout=30, cwd=ROOT, env={**os.environ, "NO_COLOR": "1"}).stdout
+    except Exception:
+        return []
+    cats = []
+    for i, line in enumerate(l for l in out.splitlines() if l.count("|") >= 5):
+        cat, args, title, desc, script, needs = (line.split("|", 5) + [""])[:6]
+        missing = [c for c in needs.split() if not shutil.which(c)]
+        param = ""
+        m = re.search(r"\{\?([^}]*)\}", args)
+        if m:
+            param = m.group(1)
+        base = re.sub(r"\s*\{\?[^}]*\}", "", args).strip()
+        cats.append({"id": i, "cat": cat, "args": base, "title": title, "desc": desc, "script": script,
+                     "needs": needs.split(), "missing": missing, "param": param,
+                     "terminal": base in TERMINAL_ONLY})
+    return cats
+
+
+CATALOG = []
+
+
+def strip(text):
+    text = ANSI.sub("", text)
+    out = []
+    for line in text.replace("\r\n", "\n").split("\n"):
+        out.append(line.split("\r")[-1] if "\r" in line else line)
+    return "\n".join(out)
+
+
+# ----------------------------------------------------------------- jobs
+def start_job(tool, param):
+    args = OVERRIDES.get(tool["args"], tool["args"].split())
+    if tool["param"] and param:
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,100}", param):
+            return None, "That host name is not valid."
+        args = args + [param]
+    jid = uuid.uuid4().hex[:10]
+    job = {"id": jid, "title": tool["title"], "cmd": "wifiguard " + " ".join(args), "out": "", "done": False,
+           "rc": None, "started": time.time(), "proc": None}
+    JOBS[jid] = job
+    for old in [k for k, j in JOBS.items() if j["done"] and time.time() - j["started"] > 1800]:
+        del JOBS[old]
+
+    def run():
+        try:
+            p = subprocess.Popen(["bash", os.path.join(ROOT, "wifiguard.sh"), *args], cwd=ROOT, stdin=subprocess.DEVNULL,
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True,
+                                 env={**os.environ, "NO_COLOR": "1", "TERM": "dumb", "LC_ALL": "C.UTF-8"})
+            job["proc"] = p
+            timer = threading.Timer(150, lambda: kill_job(job))
+            timer.start()
+            buf = b""
+            while True:
+                chunk = p.stdout.read1(4096) if hasattr(p.stdout, "read1") else p.stdout.read(1)
+                if not chunk:
+                    break
+                buf += chunk
+                job["out"] = buf.decode("utf-8", "replace")
+            timer.cancel()
+            job["rc"] = p.wait()
+        except Exception as e:  # pragma: no cover
+            job["out"] += f"\n[could not run: {e}]"
+            job["rc"] = 1
+        job["done"] = True
+
+    threading.Thread(target=run, daemon=True).start()
+    return job, ""
+
+
+def kill_job(job):
+    p = job.get("proc")
+    if p and p.poll() is None:
+        try:
+            os.killpg(os.getpgid(p.pid), signal.SIGTERM)
+        except Exception:
+            pass
+
+
+def doctor():
+    try:
+        out = subprocess.run(["bash", os.path.join(ROOT, "modules/01-connectivity/diagnose.sh"), "--raw"],
+                             capture_output=True, text=True, timeout=90, cwd=ROOT, env={**os.environ, "NO_COLOR": "1"}).stdout
+    except Exception:
+        return {"steps": [], "verdict": "error"}
+    steps = []
+    for line in out.splitlines():
+        p = (line.split("|", 4) + ["", "", ""])[:5]
+        if p[0].isdigit():
+            steps.append({"n": int(p[0]), "name": p[1], "result": p[2], "detail": p[3], "fix": p[4]})
+    fail = next((s for s in steps if s["result"] == "FAIL"), None)
+    warn = [s for s in steps if s["result"] == "WARN"]
+    if fail:
+        verdict = "fail"
+    elif warn:
+        verdict = "warn"
+    else:
+        verdict = "ok"
+    return {"steps": steps, "verdict": verdict, "root": fail, "warnings": warn, "time": time.strftime("%Y-%m-%d %H:%M:%S")}
+
+
+# ----------------------------------------------------------------- http
+class H(BaseHTTPRequestHandler):
+    server_version = "WGP-GUI"
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *a):
+        pass
+
+    def host_ok(self):
+        host = (self.headers.get("Host") or "").split(":")[0].lower()
+        return host in ("127.0.0.1", "localhost", "[::1]")
+
+    def send(self, code, body, ctype="application/json; charset=utf-8"):
+        if isinstance(body, (dict, list)):
+            body = json.dumps(body)
+        data = body.encode("utf-8") if isinstance(body, str) else body
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy", "default-src 'self' 'unsafe-inline'; img-src 'self' data:")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def route(self):
+        u = urlparse(self.path)
+        prefix = "/" + TOKEN
+        if not self.host_ok() or not (u.path == prefix or u.path.startswith(prefix + "/")):
+            return None, None
+        return u.path[len(prefix):] or "/", parse_qs(u.query)
+
+    def do_GET(self):
+        path, q = self.route()
+        if path is None:
+            return self.send(404, "Not found", "text/plain")
+        if path == "/":
+            if urlparse(self.path).path == "/" + TOKEN:
+                self.send_response(301); self.send_header("Location", "/" + TOKEN + "/"); self.send_header("Content-Length", "0"); self.end_headers(); return
+            with open(os.path.join(WWW, "index.html"), "rb") as f:
+                return self.send(200, f.read(), "text/html; charset=utf-8")
+        if path == "/api/state":
+            return self.send(200, state_json())
+        if path == "/api/catalog":
+            global CATALOG
+            if not CATALOG or q.get("refresh"):
+                CATALOG = read_catalog()
+            for t in CATALOG:
+                t["missing"] = [c for c in t["needs"] if not shutil.which(c)]
+            return self.send(200, CATALOG)
+        if path == "/api/doctor":
+            return self.send(200, doctor())
+        if path == "/api/job":
+            j = JOBS.get((q.get("id") or [""])[0])
+            if not j:
+                return self.send(404, {"error": "unknown job"})
+            return self.send(200, {"id": j["id"], "title": j["title"], "cmd": j["cmd"], "out": strip(j["out"]),
+                                   "done": j["done"], "rc": j["rc"], "secs": round(time.time() - j["started"], 1)})
+        if path == "/api/reports":
+            name = (q.get("name") or [""])[0]
+            if name:
+                if not re.fullmatch(r"[A-Za-z0-9._-]+\.txt", name):
+                    return self.send(400, {"error": "bad name"})
+                fp = os.path.join(REPORT_DIR, name)
+                if not os.path.isfile(fp):
+                    return self.send(404, {"error": "not found"})
+                with open(fp, encoding="utf-8", errors="replace") as f:
+                    return self.send(200, {"name": name, "text": strip(f.read())})
+            items = []
+            if os.path.isdir(REPORT_DIR):
+                for n in os.listdir(REPORT_DIR):
+                    if n.endswith(".txt"):
+                        st = os.stat(os.path.join(REPORT_DIR, n))
+                        items.append({"name": n, "size": st.st_size, "time": st.st_mtime})
+            items.sort(key=lambda x: -x["time"])
+            return self.send(200, items[:60])
+        self.send(404, {"error": "not found"})
+
+    def do_POST(self):
+        path, _ = self.route()
+        if path is None:
+            return self.send(404, "Not found", "text/plain")
+        if (self.headers.get("Content-Type") or "").split(";")[0] != "application/json":
+            return self.send(415, {"error": "json only"})   # blocks cross-site form posts
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(min(n, 4096)) or b"{}")
+        except Exception:
+            return self.send(400, {"error": "bad json"})
+        if path == "/api/run":
+            if not CATALOG:
+                globals()["CATALOG"] = read_catalog()
+            try:
+                tool = CATALOG[int(body.get("id"))]
+            except Exception:
+                return self.send(400, {"error": "unknown tool"})
+            if tool["terminal"]:
+                return self.send(400, {"error": "This tool needs a terminal: run  wifiguard " + tool["args"]})
+            miss = [c for c in tool["needs"] if not shutil.which(c)]
+            if miss:
+                return self.send(400, {"error": "Missing: " + ", ".join(miss)})
+            job, err = start_job(tool, str(body.get("param") or "").strip())
+            if not job:
+                return self.send(400, {"error": err})
+            return self.send(200, {"job": job["id"]})
+        if path == "/api/stop":
+            j = JOBS.get(str(body.get("job")))
+            if j:
+                kill_job(j)
+            return self.send(200, {"ok": True})
+        self.send(404, {"error": "not found"})
+
+
+def main():
+    os.makedirs(STATE, exist_ok=True)
+    threading.Thread(target=sampler, daemon=True).start()
+    threading.Thread(target=static_refresher, daemon=True).start()
+    threading.Thread(target=lambda: globals().__setitem__("CATALOG", read_catalog()), daemon=True).start()
+    srv = ThreadingHTTPServer(("127.0.0.1", PORT), H)
+    srv.daemon_threads = True
+    url = f"http://localhost:{PORT}/{TOKEN}/"
+    with open(os.path.join(STATE, "gui.url"), "w") as f:
+        f.write(url)
+    print("WiFi Guard Pro interface:", url, flush=True)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()
