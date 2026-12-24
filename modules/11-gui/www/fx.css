@@ -1,0 +1,121 @@
+/* WiFi Guard Pro: the visual layer on top of the base styles in index.html. */
+:root{--bg:#090b1c;--panel:#12152e;--panel2:#191d3d;--line:#2a3060;--txt:#eef0ff;--dim:#9aa2cf;--faint:#515a8f;
+  --acc:#5ce1ff;--acc2:#9d7bff;--ok:#4ef0b0;--warn:#ffc857;--bad:#ff5d73}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#eef1fc;--panel:#fff;--panel2:#f3f5fe;--line:#d9dff5;--txt:#14173a;--dim:#565e8c;--faint:#a7aed2;--acc:#0783a8;--acc2:#6d3ee8;--ok:#0c8f5f;--warn:#b86e00;--bad:#d61f45}}
+:root[data-theme=light]{--bg:#eef1fc;--panel:#fff;--panel2:#f3f5fe;--line:#d9dff5;--txt:#14173a;--dim:#565e8c;--faint:#a7aed2;--acc:#0783a8;--acc2:#6d3ee8;--ok:#0c8f5f;--warn:#b86e00;--bad:#d61f45}
+
+/* slow aurora behind everything */
+body{background-image:none}
+body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;
+  background:radial-gradient(38% 30% at 72% 22%,color-mix(in srgb,var(--acc2) 24%,transparent),transparent 70%),
+    radial-gradient(34% 28% at 20% 80%,color-mix(in srgb,var(--acc) 17%,transparent),transparent 70%);
+  animation:drift 24s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(6%,-4%,0) rotate(8deg)}}
+
+.card{background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 55%,var(--panel)),var(--panel));
+  border-color:color-mix(in srgb,var(--line) 80%,transparent)}
+.card h3,.rsec h5{text-transform:none;letter-spacing:0;font-size:15px;color:var(--txt)}
+h1{font-size:32px;letter-spacing:-1px;font-weight:750}
+.ring .fg{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--acc) 60%,transparent))}
+.btn.pri{color:#090b1c}
+:root[data-theme=light] .btn.pri{color:#fff}
+.msg.user{color:#090b1c}
+:root[data-theme=light] .msg.user{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+nav button .new{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--acc2);color:#fff}
+
+/* ---------- the assistant's living core ---------- */
+.core{display:block}
+.cwelcome .core{width:190px;height:190px;margin:0 auto 6px}
+#p-assistant .top h1{display:flex;align-items:center;gap:10px}
+#p-assistant .top h1 .core{width:52px;height:52px}
+.msg.bot{animation:rise .28s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+
+/* ---------- detective ---------- */
+.case{display:flex;gap:10px;margin-bottom:12px}
+.case input{flex:1;min-width:0;font-size:17px;padding:15px 18px;border-radius:16px}
+.case .btn{padding:0 26px;font-size:16px;border-radius:16px}
+.drills{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.drills>span{color:var(--dim);font-size:13.5px;margin-right:4px}
+.drills button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--dim)}
+.drills button[aria-pressed=true]{border-color:var(--warn);color:var(--txt);background:color-mix(in srgb,var(--warn) 18%,var(--panel))}
+.score{font-size:14px;color:var(--dim)}.score b{color:var(--ok);font-size:22px;margin-right:4px}
+
+/* the stage is always night, in both themes */
+.stage{position:relative;height:340px;border-radius:24px;overflow:hidden;margin-bottom:18px;border:1px solid #2a3060;
+  background:radial-gradient(120% 90% at 50% 120%,#1c1f55,#0a0c22 60%,#070818);color:#eef0ff;transition:box-shadow .5s,border-color .5s}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.hops{list-style:none;padding:0;margin:0}
+.hops li{position:absolute;transform:translate(-50%,0);width:118px;text-align:center;pointer-events:none}
+.hops b{display:block;font-size:14px;font-weight:650}
+.hops span{display:block;font-size:12.5px;color:#9aa2cf;font-variant-numeric:tabular-nums;min-height:18px}
+.hops li.ok span{color:#4ef0b0}.hops li.warn span{color:#ffc857}.hops li.bad span{color:#ff5d73}.hops li.testing span{color:#5ce1ff}
+.hops li.culprit b{color:#ff5d73;font-size:16px}
+.stage.caught{border-color:#ff5d73;box-shadow:0 0 0 1px #ff5d73,0 18px 70px -20px #ff5d73}
+.stage.clear{border-color:#4ef0b0;box-shadow:0 0 0 1px #4ef0b0,0 18px 70px -20px #4ef0b0}
+.drillflag{position:absolute;top:12px;left:12px;right:12px;text-align:center;font-size:12.5px;color:#ffc857}
+
+.dt-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:start}
+.notes{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.notes li{border-left:3px solid var(--faint);padding-left:12px;animation:rise .3s ease-out;font-size:14px}
+.notes li.ok{border-color:var(--ok)}.notes li.warn{border-color:var(--warn)}.notes li.bad{border-color:var(--bad)}
+.notes li.idle{border:0;padding:0}
+.notes b{display:block}.notes small{display:block;color:var(--dim);font-size:13px}
+.idle{color:var(--dim)}
+.verdictbox h2{font-size:30px;line-height:1.15;letter-spacing:-.8px;margin-bottom:10px;text-wrap:balance}
+.verdictbox p{margin-bottom:10px;max-width:60ch}
+.verdictbox .fixline{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.verdictbox.caught{border-color:var(--bad)}.verdictbox.clear{border-color:var(--ok)}
+.verdictbox.caught h2{color:var(--bad)}.verdictbox.clear h2{color:var(--ok)}
+.meter{height:7px;border-radius:9px;background:var(--line);overflow:hidden;margin:4px 0 6px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width 1s}
+.solved{margin-top:12px;font-weight:700;padding:10px 14px;border-radius:12px;border:1px solid var(--ok);color:var(--ok)}
+.solved.no{border-color:var(--warn);color:var(--warn)}
+
+/* ---------- lab ---------- */
+.world{display:grid;grid-template-columns:minmax(0,1fr) 270px;border-radius:24px;overflow:hidden;margin-bottom:18px;border:1px solid #2a3060;color:#eef0ff;
+  background:radial-gradient(120% 100% at 30% 40%,#141848,#070818 70%)}
+.globebox{position:relative;height:540px}
+.globebox canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.globebox canvas:active{cursor:grabbing}
+.ranks{padding:18px 18px 8px;border-left:1px solid #2a3060;background:#0c0f2a}
+.ranks .btn{width:100%;justify-content:center;margin-bottom:10px;color:#090b1c}
+.ranks ol{list-style:none;padding:0;margin:0}
+.ranks li{display:grid;grid-template-columns:1fr auto;padding:5px 0;border-bottom:1px solid #1c2150;font-size:14px;animation:rise .3s ease-out}
+.ranks li span{grid-row:2;font-size:12px;color:#9aa2cf}
+.ranks li em{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.world p{grid-column:1/-1;margin:0;padding:0 20px}
+#lb-fact{font-size:18px;padding-top:14px;border-top:1px solid #2a3060;text-wrap:balance}
+#lb-fact:empty{display:none}
+.world .hint{font-size:12.5px;color:#9aa2cf;padding:8px 20px 14px}
+#lb-sonar{height:260px}
+.doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0}
+.door{border:1px solid var(--line);border-bottom:4px solid var(--ok);border-radius:40px 40px 10px 10px;padding:16px 8px 10px;text-align:center;background:var(--panel2);animation:rise .3s ease-out}
+.door.network{border-color:var(--warn);box-shadow:0 0 18px -6px var(--warn)}
+.door b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.door span{display:block;font-size:12.5px}.door small{color:var(--dim);font-size:11.5px}
+
+/* ---------- sentinel ---------- */
+.eye{width:150px;height:150px;margin:6px auto 10px;border-radius:50%;display:grid;place-items:center;color:var(--faint);
+  border:2px solid currentColor;box-shadow:inset 0 0 40px -12px currentColor,0 0 40px -14px currentColor}
+.eye i{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff,currentColor 45%,transparent 75%);transition:height .3s}
+.eye.asleep i{height:5px;background:currentColor}
+.eye.watching{color:var(--acc);animation:scan 3.200s ease-in-out infinite}
+.eye.firing{color:var(--bad);animation:shake .45s linear infinite}
+.eye.watching i{animation:look 5s ease-in-out infinite}
+@keyframes scan{50%{box-shadow:inset 0 0 55px -10px currentColor,0 0 70px -10px currentColor}}
+@keyframes look{20%,35%{transform:translateX(-30px)}60%,75%{transform:translateX(30px)}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.eyestate{text-align:center;font-size:20px;font-weight:700;margin-bottom:6px}
+#sn-reply{text-align:center}
+.rule{border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-top:10px;background:var(--panel2);animation:rise .3s ease-out}
+.rule>div:first-child{display:grid;grid-template-columns:1fr auto;column-gap:12px}
+.rule span{grid-row:2;font-size:12.5px;color:var(--dim)}
+.rule em{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.rule.firing{border-color:var(--bad);box-shadow:0 0 22px -6px var(--bad)}
+.rule.firing .meter i{background:var(--bad)}
+nav button.ringing{color:var(--bad);animation:shake .45s linear infinite}
+
+@media(max-width:900px){.world{grid-template-columns:1fr}.globebox{height:360px}.ranks{border-left:0;border-top:1px solid #2a3060}.dt-grid{grid-template-columns:1fr}.stage{height:640px}.case{flex-direction:column}.case .btn{padding:13px}
+  .hops li{transform:translate(0,-50%);text-align:left;width:auto}.drillflag{top:auto;bottom:8px}}

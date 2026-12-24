@@ -16,9 +16,16 @@ token. Tools are run from a whitelist (the tool catalog), never from raw input.
   POST /<token>/api/chat/key     check and save a Groq API key (never sent back)
   POST /<token>/api/chat/forget  delete the saved key
   POST /<token>/api/chat         talk to the assistant (streamed reply, NDJSON)
+  POST /<token>/api/detective    second AI: runs tests itself, finds the fault (NDJSON)
+  POST /<token>/api/world        race to 12 cities, one result per line (NDJSON)
+  GET  /<token>/api/doors        ports this computer is listening on
+  GET  /<token>/api/sentinel     third AI: the watch rules, their live values and alarms
+  POST /<token>/api/sentinel     give an order {"order": "..."}; an empty order stands down
 """
 import json, os, re, shutil, signal, subprocess, sys, threading, time, uuid
 import urllib.error, urllib.request
+import detective
+import sentinel
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
@@ -35,6 +42,11 @@ GUI_DIR = os.path.dirname(os.path.abspath(__file__))
 WWW = os.path.join(GUI_DIR, "www")
 HIST = 120
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b[()][A-Z0-9]")
+
+# Extra files of the page (a fixed list: no other file can be requested)
+STATIC = {"/fx.css": "text/css; charset=utf-8", "/fx.js": "text/javascript; charset=utf-8",
+          "/detective.js": "text/javascript; charset=utf-8", "/lab.js": "text/javascript; charset=utf-8",
+          "/sentinel.js": "text/javascript; charset=utf-8"}
 
 # Tools that need a real terminal (interactive, endless or full-screen)
 TERMINAL_ONLY = {"--ask", "--agent-key", "--radar", "--radar --demo", "--spectrum --live", "--watch live",
@@ -60,6 +72,7 @@ lock = threading.Lock()
 S = {"lat": [], "ok": [], "rx": [], "tx": [], "score": [], "static": {}, "ifc": "", "gw": "",
      "cur_rx": 0, "cur_tx": 0, "ses_rx": 0, "ses_tx": 0, "since": time.time(), "last_lat": None}
 JOBS = {}
+WATCH = sentinel.Sentinel(REPORT_DIR)
 
 
 # ----------------------------------------------------------------- helpers
@@ -151,6 +164,8 @@ def sampler():
             sc = quality_score(avg, loss, jit)
             S["cur_score"] = sc
             push("score", sc)
+        WATCH.tick({"latency": lat, "jitter": S["jitter"], "loss": S["loss"], "score": sc, "offline": int(lat is None),
+                    "download": S["cur_rx"] * 8 / 1e6, "upload": S["cur_tx"] * 8 / 1e6})
         n += 1
         time.sleep(max(0.2, 1.0 - (time.time() - t0)))
 
@@ -192,6 +207,17 @@ def state_json():
             "static": stat,
         }
     return d
+
+
+def doors():
+    try:
+        p = subprocess.run(["bash", os.path.join(GUI_DIR, "lab.sh"), "doors"], capture_output=True, text=True, timeout=15)
+    except Exception:
+        return {"error": "Could not read the ports."}
+    if p.returncode:
+        return {"error": p.stderr.strip() or "Could not read the ports."}
+    rows = (line.split("|", 3) for line in p.stdout.splitlines() if line.count("|") >= 3)
+    return [{"proto": a, "port": int(b), "scope": c, "program": d} for a, b, c, d in rows if b.isdigit()]
 
 
 def read_catalog():
@@ -415,13 +441,7 @@ class H(BaseHTTPRequestHandler):
             up = groq_request("/chat/completions", key, payload, timeout=60)
         except Exception as e:
             return self.send(502, {"error": groq_error(e)})
-        self.send_response(200)                       # streamed: one JSON object per line
-        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Accel-Buffering", "no")
-        self.send_header("Connection", "close")
-        self.end_headers()
-        self.close_connection = True
+        self.stream_start()
         try:
             with up:
                 for raw in up:
@@ -446,6 +466,89 @@ class H(BaseHTTPRequestHandler):
             except Exception:
                 pass
 
+    def stream_start(self):
+        """Headers for a reply that arrives as one JSON object per line."""
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Accel-Buffering", "no")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True
+
+    def detect(self, body):
+        key, _ = groq_key()
+        if not key:
+            return self.send(400, {"error": "Add your Groq API key on the Assistant page first."})
+        model = str(body.get("model") or "")
+        if not re.fullmatch(r"[A-Za-z0-9._/:-]{1,80}", model):
+            return self.send(400, {"error": "Choose a model first."})
+
+        def emit(event):
+            self.wfile.write((json.dumps(event) + "\n").encode()); self.wfile.flush()
+
+        def ask(payload):
+            with groq_request("/chat/completions", key, payload, timeout=60) as r:
+                return json.load(r)
+
+        try:
+            models = detective.backups(model, groq_models(key))
+        except Exception:
+            models = [model]
+        self.stream_start()
+        try:
+            detective.investigate(ask, models, str(body.get("case") or "")[:500], str(body.get("drill") or ""), emit)
+        except (BrokenPipeError, ConnectionResetError):
+            pass                                        # the page was closed or Stop was pressed
+        except Exception as e:
+            try:
+                emit({"type": "error", "error": groq_error(e)})
+            except Exception:
+                pass
+
+    def world(self):
+        """Forward each line of `lab.sh world` as soon as that city answers."""
+        self.stream_start()
+        p = subprocess.Popen(["bash", os.path.join(GUI_DIR, "lab.sh"), "world"], stdout=subprocess.PIPE,
+                             stderr=subprocess.DEVNULL, text=True)
+        try:
+            count = 0
+            for line in p.stdout:
+                region, _, ms = line.strip().partition("|")
+                count += 1
+                self.wfile.write((json.dumps({"region": region, "ms": int(ms) if ms.isdigit() else None}) + "\n").encode())
+                self.wfile.flush()
+            if not count:
+                self.wfile.write(b'{"error": "The race needs curl:  sudo apt install curl"}\n')
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        finally:
+            p.wait(timeout=30)
+
+    def guard(self, body):
+        text = str(body.get("order") or "").strip()[:300]
+        if not text:
+            WATCH.clear()
+            return self.send(200, WATCH.status())
+        key, _ = groq_key()
+        if not key:
+            return self.send(400, {"error": "Add your Groq API key on the Assistant page first."})
+        model = str(body.get("model") or "")
+        if not re.fullmatch(r"[A-Za-z0-9._/:-]{1,80}", model):
+            return self.send(400, {"error": "Choose a model first."})
+
+        def ask(payload):
+            with groq_request("/chat/completions", key, payload, timeout=60) as r:
+                return json.load(r)
+
+        try:
+            WATCH.order(ask, model, text)
+        except (KeyError, IndexError, TypeError, ValueError):
+            return self.send(502, {"error": "The AI did not return rules. Try saying it another way."})
+        except Exception as e:
+            return self.send(502, {"error": groq_error(e)})
+        return self.send(200, WATCH.status())
+
     def do_GET(self):
         path, q = self.route()
         if path is None:
@@ -455,6 +558,13 @@ class H(BaseHTTPRequestHandler):
                 self.send_response(301); self.send_header("Location", "/" + TOKEN + "/"); self.send_header("Content-Length", "0"); self.end_headers(); return
             with open(os.path.join(WWW, "index.html"), "rb") as f:
                 return self.send(200, f.read(), "text/html; charset=utf-8")
+        if path in STATIC:
+            with open(os.path.join(WWW, path[1:]), "rb") as f:
+                return self.send(200, f.read(), STATIC[path])
+        if path == "/api/sentinel":
+            return self.send(200, WATCH.status())
+        if path == "/api/doors":
+            return self.send(200, doors())
         if path == "/api/state":
             return self.send(200, state_json())
         if path == "/api/catalog":
@@ -552,6 +662,12 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, {"ok": True})
         if path == "/api/chat":
             return self.chat(body)
+        if path == "/api/sentinel":
+            return self.guard(body)
+        if path == "/api/world":
+            return self.world()
+        if path == "/api/detective":
+            return self.detect(body)
         if path == "/api/stop":
             j = JOBS.get(str(body.get("job")))
             if j:

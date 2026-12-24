@@ -186,6 +186,7 @@ input:focus{border-color:var(--acc)}
 .note{font-size:12.5px;color:var(--dim);margin-top:12px}
 select{background:var(--panel);border:1px solid var(--line);color:var(--txt);padding:9px 12px;border-radius:11px;font:inherit;max-width:260px}
 </style>
+<link rel="stylesheet" href="fx.css">
 </head>
 <body>
 <div class="app">
@@ -196,6 +197,9 @@ select{background:var(--panel);border:1px solid var(--line);color:var(--txt);pad
     <button data-p="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Overview</button>
     <button data-p="diagnosis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Diagnosis</button>
     <button data-p="assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Assistant</button>
+    <button data-p="detective"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 11h1.8l1.2-3 1.6 5 1.1-2h1.3"/></svg>Detective</button>
+    <button data-p="lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Lab</button>
+    <button data-p="sentinel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><circle cx="12" cy="11" r="2.500"/></svg>Sentinel<em class="new">new</em></button>
     <button data-p="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Tools</button>
     <button data-p="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>Reports</button>
   </nav>
@@ -268,6 +272,59 @@ select{background:var(--panel);border:1px solid var(--line);color:var(--txt);pad
     <div id="msgs"></div>
     <div class="sugg" id="sugg"></div>
     <form id="cform" onsubmit="event.preventDefault();sendChat()"><textarea id="cin" rows="1" placeholder="Ask anything…  (Enter to send, Shift+Enter for a new line)"></textarea><button class="btn pri" id="csend" type="submit">Send</button></form>
+  </div>
+</section>
+
+<!-- DETECTIVE -->
+<section class="page" id="p-detective">
+  <div class="top"><div><h1>Detective</h1><div class="sub">An AI that runs the tests itself and names what is broken</div></div>
+    <div class="score" id="dt-score"></div></div>
+  <form class="case" id="dt-form">
+    <input type="text" id="dt-case" maxlength="500" autocomplete="off" placeholder="What is wrong? For example: my video calls keep freezing">
+    <button class="btn pri" id="dt-go" type="submit">Investigate</button>
+  </form>
+  <div class="drills" id="dt-drills"><span>Break something on purpose</span></div>
+  <div class="stage" id="dt-stage">
+    <canvas id="dt-canvas" aria-hidden="true"></canvas>
+    <ol class="hops" id="dt-hops"></ol>
+    <div class="drillflag" id="dt-flag" hidden>Drill: one result is pretend. Nothing on your computer is changed.</div>
+  </div>
+  <div class="dt-grid">
+    <div class="card"><h3>Case notes</h3><ol class="notes" id="dt-notes" aria-live="polite"><li class="idle">The Detective writes down each test it chooses, and why.</li></ol></div>
+    <div class="card verdictbox" id="dt-verdict" aria-live="assertive"><h3>Verdict</h3><p class="idle">No case yet. Describe a problem, or break something and see if it gets caught.</p></div>
+  </div>
+</section>
+
+<!-- LAB -->
+<section class="page" id="p-lab">
+  <div class="top"><div><h1>Lab</h1><div class="sub">See your connection reach around the world, hear it, and check which ports are open</div></div></div>
+  <div class="world">
+    <div class="globebox"><canvas id="lb-globe" role="img" aria-label="Globe showing how long your connection takes to reach 12 cities. The list beside it has the same numbers."></canvas></div>
+    <div class="ranks"><button class="btn pri" id="lb-go">Race around the world</button><ol id="lb-ranks"></ol></div>
+    <p id="lb-fact"></p>
+    <p class="hint">Drag the globe to turn it. Each city is one of Amazon's public servers, which see your public address like any website you visit.</p>
+  </div>
+  <div class="dt-grid">
+    <div class="card"><h3>Sonar <button class="btn" id="lb-listen">Listen</button></h3><canvas id="lb-sonar" aria-hidden="true"></canvas>
+      <p class="idle" id="lb-note">Silent.</p><p class="idle">One note per ping: high is fast, low is slow, a buzz is a lost packet. Start a download and hear it sink.</p></div>
+    <div class="card"><h3>Open doors</h3><p class="idle" id="lb-doorsum">Looking…</p><div class="doors" id="lb-doors"></div>
+      <p class="idle">Try it: run <code>python3 -m http.server 8000</code> in a terminal and a new door appears.</p></div>
+  </div>
+</section>
+
+<!-- SENTINEL -->
+<section class="page" id="p-sentinel">
+  <div class="top"><div><h1>Sentinel</h1><div class="sub">An AI guard that takes orders in plain words and keeps watch for you</div></div></div>
+  <form class="case" id="sn-form">
+    <input type="text" id="sn-order" maxlength="300" autocomplete="off" placeholder="What should it watch for? For example: tell me if the delay goes over 100 ms">
+    <button class="btn pri" id="sn-go" type="submit">Stand guard</button>
+  </form>
+  <div class="drills" id="sn-ideas"><span>Try one</span></div>
+  <div class="dt-grid">
+    <div class="card"><h3>Watch <button class="btn" id="sn-off" type="button" hidden>Stand down</button></h3>
+      <div class="eye asleep" id="sn-eye" aria-hidden="true"><i></i></div>
+      <p class="eyestate" id="sn-state" aria-live="polite">Asleep. Give it an order.</p><p class="idle" id="sn-reply"></p><div id="sn-rules"></div></div>
+    <div class="card"><h3>Alarms <button class="btn" id="sn-traffic" type="button">Make test traffic</button></h3><ol class="notes" id="sn-log" aria-live="assertive"></ol></div>
   </div>
 </section>
 
@@ -632,7 +689,11 @@ async function sendChat(text) {
 function askGuard(text) { go('assistant'); chatInit().then(() => { if (CHATCFG?.configured) sendChat(text); else { $('#cin').value = text; } }); }
 
 /* ---------- start ---------- */
-loadCat(); tick(); go(['overview','diagnosis','assistant','tools','reports'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview');
+loadCat(); tick(); go(['overview','diagnosis','assistant','detective','lab','sentinel','tools','reports'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview');
 </script>
+<script src="fx.js"></script>
+<script src="detective.js"></script>
+<script src="lab.js"></script>
+<script src="sentinel.js"></script>
 </body>
 </html>

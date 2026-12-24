@@ -1,0 +1,402 @@
+[
+ {
+  "cat": "conn",
+  "flag": "--check",
+  "title": "Full connection check",
+  "desc": "Pings several targets, then checks DNS, HTTP and captive portals and grades the link 0-100 (A+ to F).",
+  "script": "01-connectivity/connectivity.sh",
+  "needs": ""
+ },
+ {
+  "cat": "conn",
+  "flag": "--quick",
+  "title": "Quick online check",
+  "desc": "One ping: are we connected right now, and how fast is the reply?",
+  "script": "01-connectivity/connectivity.sh",
+  "needs": ""
+ },
+ {
+  "cat": "conn",
+  "flag": "--doctor",
+  "title": "Network Doctor",
+  "desc": "Walks the whole chain (cable/Wi-Fi, IP, gateway, DNS, internet) and tells you what is wrong and how to fix it.",
+  "script": "01-connectivity/diagnose.sh",
+  "needs": ""
+ },
+ {
+  "cat": "conn",
+  "flag": "--speed",
+  "title": "Speed test",
+  "desc": "Measures real download and upload throughput against Cloudflare's speed servers.",
+  "script": "01-connectivity/speedtest.sh",
+  "needs": "curl"
+ },
+ {
+  "cat": "conn",
+  "flag": "--watch status",
+  "title": "Outage watcher: status",
+  "desc": "Shows whether the background watcher runs, how many outages it caught and your uptime.",
+  "script": "01-connectivity/outage_watch.sh",
+  "needs": ""
+ },
+ {
+  "cat": "conn",
+  "flag": "--watch start",
+  "title": "Outage watcher: start",
+  "desc": "Starts the background daemon that detects drops and sends desktop alerts.",
+  "script": "01-connectivity/outage_watch.sh",
+  "needs": ""
+ },
+ {
+  "cat": "conn",
+  "flag": "--watch stop",
+  "title": "Outage watcher: stop",
+  "desc": "Stops the background outage watcher.",
+  "script": "01-connectivity/outage_watch.sh",
+  "needs": ""
+ },
+ {
+  "cat": "conn",
+  "flag": "--watch live",
+  "title": "Outage watcher: live view",
+  "desc": "Follows the watcher live as it probes your connection.",
+  "script": "01-connectivity/outage_watch.sh",
+  "needs": ""
+ },
+ {
+  "cat": "net",
+  "flag": "--info",
+  "title": "Network information",
+  "desc": "IP addresses, interfaces and their state, MAC, MTU, gateway, DNS, Wi-Fi details and your public IP.",
+  "script": "02-netinfo/netinfo.sh",
+  "needs": ""
+ },
+ {
+  "cat": "net",
+  "flag": "--lan",
+  "title": "LAN device scan",
+  "desc": "Discovers every device on your local network and flags new ones you have not seen before.",
+  "script": "02-netinfo/lan_scan.sh",
+  "needs": ""
+ },
+ {
+  "cat": "usage",
+  "flag": "--usage",
+  "title": "Data usage",
+  "desc": "Data sent and received per interface since boot, plus your monthly data-cap progress.",
+  "script": "03-usage/usage.sh",
+  "needs": ""
+ },
+ {
+  "cat": "usage",
+  "flag": "--bandwidth 30",
+  "title": "Live bandwidth (30 s)",
+  "desc": "Live download/upload rates with scrolling sparklines.",
+  "script": "03-usage/bandwidth.sh",
+  "needs": ""
+ },
+ {
+  "cat": "usage",
+  "flag": "--vnstat",
+  "title": "vnStat history",
+  "desc": "Daily and monthly traffic history collected by vnStat.",
+  "script": "03-usage/vnstat_stats.sh",
+  "needs": "vnstat"
+ },
+ {
+  "cat": "reports",
+  "flag": "--report",
+  "title": "Generate TXT report",
+  "desc": "Runs every check and saves a timestamped TXT report in the reports folder.",
+  "script": "05-reporting/report.sh",
+  "needs": ""
+ },
+ {
+  "cat": "reports",
+  "flag": "--history",
+  "title": "History & trends",
+  "desc": "Every recorded sample as a table, with trend sparklines.",
+  "script": "05-reporting/history.sh",
+  "needs": ""
+ },
+ {
+  "cat": "reports",
+  "flag": "--log 40",
+  "title": "Activity log",
+  "desc": "The last 40 lines of the activity log (every operation with its date and time).",
+  "script": "05-reporting/logger.sh",
+  "needs": ""
+ },
+ {
+  "cat": "reports",
+  "flag": "--schedule list",
+  "title": "Scheduled jobs",
+  "desc": "Lists the cron jobs WiFi Guard created (samples, reports, watcher).",
+  "script": "05-reporting/scheduler.sh",
+  "needs": ""
+ },
+ {
+  "cat": "ai",
+  "flag": "--ai-diagnose",
+  "title": "AI diagnosis",
+  "desc": "Guard collects a network snapshot, explains the problem in plain words and proposes fixes you approve.",
+  "script": "06-agent/diag_agent.sh",
+  "needs": "jq"
+ },
+ {
+  "cat": "ai",
+  "flag": "--ask",
+  "title": "Chat with Guard",
+  "desc": "Ask the AI network assistant anything about your connection.",
+  "script": "06-agent/chat_agent.sh",
+  "needs": "jq"
+ },
+ {
+  "cat": "ai",
+  "flag": "--agent-key",
+  "title": "Set AI API key",
+  "desc": "Saves the API key for the configured AI provider.",
+  "script": "06-agent/llm.sh",
+  "needs": ""
+ },
+ {
+  "cat": "labs",
+  "flag": "--radar",
+  "title": "LAN radar",
+  "desc": "Animated radar sweep that plots every device on your network.",
+  "script": "07-visuals/radar.sh",
+  "needs": ""
+ },
+ {
+  "cat": "labs",
+  "flag": "--radar --demo",
+  "title": "LAN radar (demo)",
+  "desc": "The radar with simulated devices, for presentations.",
+  "script": "07-visuals/radar.sh",
+  "needs": ""
+ },
+ {
+  "cat": "labs",
+  "flag": "--trace",
+  "title": "Traceroute visualizer",
+  "desc": "Draws every hop to a host with its latency and where the big jumps happen.",
+  "script": "07-visuals/traceviz.sh",
+  "needs": "traceroute"
+ },
+ {
+  "cat": "labs",
+  "flag": "--weather",
+  "title": "Network weather",
+  "desc": "Your connection quality as a weather forecast, with trend.",
+  "script": "07-visuals/weather.sh",
+  "needs": ""
+ },
+ {
+  "cat": "labs",
+  "flag": "--spectrum",
+  "title": "Wi-Fi channel advisor",
+  "desc": "Scores every channel by congestion and recommends the best one.",
+  "script": "08-wifitools/spectrum.sh",
+  "needs": ""
+ },
+ {
+  "cat": "labs",
+  "flag": "--spectrum --live",
+  "title": "Wi-Fi spectrum (live)",
+  "desc": "The channel spectrum, refreshed live.",
+  "script": "08-wifitools/spectrum.sh",
+  "needs": ""
+ },
+ {
+  "cat": "labs",
+  "flag": "--heatmap",
+  "title": "Wi-Fi signal heatmap",
+  "desc": "Walk around, name each spot, get a ranked signal map with dead zones.",
+  "script": "08-wifitools/heatmap.sh",
+  "needs": ""
+ },
+ {
+  "cat": "labs",
+  "flag": "--qr",
+  "title": "Wi-Fi QR for guests",
+  "desc": "Prints a QR code guests can scan to join your Wi-Fi.",
+  "script": "08-wifitools/qr_share.sh",
+  "needs": "qrencode"
+ },
+ {
+  "cat": "labs",
+  "flag": "--bloat",
+  "title": "Bufferbloat grade",
+  "desc": "Measures how much latency grows while the link is busy, graded A to F.",
+  "script": "09-speedlab/bufferbloat.sh",
+  "needs": "curl"
+ },
+ {
+  "cat": "labs",
+  "flag": "--dns-race",
+  "title": "DNS race",
+  "desc": "Races public DNS resolvers and crowns the fastest for you.",
+  "script": "09-speedlab/dns_race.sh",
+  "needs": "dig"
+ },
+ {
+  "cat": "labs",
+  "flag": "--web start",
+  "title": "Phone dashboard: start",
+  "desc": "Serves a live status page on your LAN; scan the QR code with your phone.",
+  "script": "10-webdash/webdash.sh",
+  "needs": "python3"
+ },
+ {
+  "cat": "labs",
+  "flag": "--web status",
+  "title": "Phone dashboard: status",
+  "desc": "Shows the phone dashboard URL and whether it runs.",
+  "script": "10-webdash/webdash.sh",
+  "needs": "python3"
+ },
+ {
+  "cat": "labs",
+  "flag": "--web stop",
+  "title": "Phone dashboard: stop",
+  "desc": "Stops the phone dashboard server.",
+  "script": "10-webdash/webdash.sh",
+  "needs": "python3"
+ },
+ {
+  "cat": "classic",
+  "flag": "--gui",
+  "title": "Graphical interface (browser)",
+  "desc": "Opens the modern web interface: live health, one-click diagnosis with plain-language fixes, every tool as a button, saved reports.",
+  "script": "11-gui/gui.sh",
+  "needs": ""
+ },
+ {
+  "cat": "classic",
+  "flag": "--menu",
+  "title": "Dialog menu",
+  "desc": "The classic themed Dialog interface.",
+  "script": "04-interface/menu.sh",
+  "needs": "dialog"
+ },
+ {
+  "cat": "classic",
+  "flag": "--dashboard",
+  "title": "Classic live dashboard",
+  "desc": "The original htop-style live dashboard.",
+  "script": "04-interface/dashboard.sh",
+  "needs": ""
+ },
+ {
+  "cat": "conn",
+  "flag": "--arpguard",
+  "title": "Gateway guard (ARP spoofing check)",
+  "desc": "★ Extra feature: Gateway guard (ARP spoofing check).",
+  "script": "01-connectivity/arp_guard.sh",
+  "needs": "arping"
+ },
+ {
+  "cat": "conn",
+  "flag": "--bufferbloat",
+  "title": "Bufferbloat test (latency under load)",
+  "desc": "★ Extra feature: Bufferbloat test (latency under load).",
+  "script": "01-connectivity/bufferbloat.sh",
+  "needs": "curl"
+ },
+ {
+  "cat": "conn",
+  "flag": "--dnsbench",
+  "title": "DNS benchmark (find the fastest resolver)",
+  "desc": "★ Extra feature: DNS benchmark (find the fastest resolver).",
+  "script": "01-connectivity/dns_benchmark.sh",
+  "needs": "dig"
+ },
+ {
+  "cat": "net",
+  "flag": "--ipconflict",
+  "title": "Duplicate IP check (is anyone else using my IP?)",
+  "desc": "★ Extra feature: Duplicate IP check (is anyone else using my IP?).",
+  "script": "02-netinfo/ip_conflict.sh",
+  "needs": "arping"
+ },
+ {
+  "cat": "net",
+  "flag": "--netwatch",
+  "title": "Network change watcher (live link, IP and route events)",
+  "desc": "★ Extra feature: Network change watcher (live link, IP and route events).",
+  "script": "02-netinfo/netwatch.sh",
+  "needs": ""
+ },
+ {
+  "cat": "net",
+  "flag": "--audit",
+  "title": "Security audit (Wi-Fi, router, open ports)",
+  "desc": "★ Extra feature: Security audit (Wi-Fi, router, open ports).",
+  "script": "02-netinfo/security_audit.sh",
+  "needs": ""
+ },
+ {
+  "cat": "net",
+  "flag": "--subnet",
+  "title": "Subnet calculator (network, broadcast, host range)",
+  "desc": "★ Extra feature: Subnet calculator (network, broadcast, host range).",
+  "script": "02-netinfo/subnet.sh",
+  "needs": ""
+ },
+ {
+  "cat": "usage",
+  "flag": "--anomaly",
+  "title": "Usage spikes and end-of-cycle forecast",
+  "desc": "★ Extra feature: Usage spikes and end-of-cycle forecast.",
+  "script": "03-usage/anomaly.sh",
+  "needs": ""
+ },
+ {
+  "cat": "usage",
+  "flag": "--apps",
+  "title": "Data used per app (live TCP sockets)",
+  "desc": "★ Extra feature: Data used per app (live TCP sockets).",
+  "script": "03-usage/app_usage.sh",
+  "needs": "ss"
+ },
+ {
+  "cat": "usage",
+  "flag": "--chatter",
+  "title": "Background traffic while idle",
+  "desc": "★ Extra feature: Background traffic while idle.",
+  "script": "03-usage/chatter.sh",
+  "needs": ""
+ },
+ {
+  "cat": "usage",
+  "flag": "--usage-heatmap",
+  "title": "Usage heatmap by hour and weekday",
+  "desc": "★ Extra feature: Usage heatmap by hour and weekday.",
+  "script": "03-usage/heatmap.sh",
+  "needs": ""
+ },
+ {
+  "cat": "usage",
+  "flag": "--health",
+  "title": "Link health (errors, drops, likely cause)",
+  "desc": "★ Extra feature: Link health (errors, drops, likely cause).",
+  "script": "03-usage/link_health.sh",
+  "needs": ""
+ },
+ {
+  "cat": "classic",
+  "flag": "--mini",
+  "title": "Mini one-line status",
+  "desc": "★ Extra feature: Mini one-line status.",
+  "script": "04-interface/mini.sh",
+  "needs": ""
+ },
+ {
+  "cat": "reports",
+  "flag": "--digest",
+  "title": "Health digest for the last 7 days",
+  "desc": "★ Extra feature: Health digest for the last 7 days.",
+  "script": "05-reporting/digest.sh",
+  "needs": ""
+ }
+]
